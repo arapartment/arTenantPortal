@@ -1,7 +1,5 @@
-// ตั้งค่าเว็บผู้เช่า — แก้เฉพาะไฟล์นี้หลัง Deploy Apps Script เป็น Web app
+// ตั้งค่าหน้าครอบ (GitHub Pages) — แก้เฉพาะไฟล์นี้หลัง Deploy Apps Script เป็น Web app
+// ตั้งแต่ v1.1.0: หน้าเว็บทั้งหมดและ API อยู่ใน Apps Script ที่นี่ใส่แค่ลิงก์หน้าเว็บ (ลงท้าย /exec) เพื่อครอบด้วย iframe
 window.PORTAL_CONFIG = {
-  // วาง URL ของ Web app (ลงท้ายด้วย /exec) ที่ได้จากการ Deploy
-  API_URL: 'https://script.google.com/macros/s/AKfycbzasnR-namEidczwGNIdBOYM9vMMmFPc4LLKkuNRRKQGAunsFazffaVtOizExMr5hwoJA/exec',
-  APARTMENT_NAME: 'ARapart',
-  CONTACT_TEXT: 'หากข้อมูลไม่ถูกต้อง กรุณาติดต่อเจ้าของหอพัก',
+  APP_URL: 'https://script.google.com/macros/s/PASTE_YOUR_DEPLOYMENT_ID/exec',
 };

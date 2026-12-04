@@ -6,82 +6,22 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0f766e">
 <title>ตรวจสอบการชำระเงิน — ผู้เช่า</title>
-<link rel="stylesheet" href="style.css?v=1.0.0">
+<style>
+  html,body{margin:0;height:100%;background:#0f766e;font-family:system-ui,sans-serif}
+  iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#f1f5f9}
+  #err{color:#fff;padding:24px;text-align:center}
+</style>
 </head>
 <body>
-<header class="top">
-  <div class="top-in">
-    <div class="brand"><span class="logo">🏠</span><span id="brandName">ARapart</span></div>
-    <button id="btnLogout" class="ghost" hidden>ออกจากระบบ</button>
-  </div>
-</header>
-
-<main id="app">
-
-  <!-- เข้าสู่ระบบ -->
-  <section id="viewLogin" class="card narrow" hidden>
-    <h1>เข้าสู่ระบบผู้เช่า</h1>
-    <p class="muted">ตรวจสอบบิลและการชำระเงินของห้องคุณ</p>
-    <form id="formLogin" autocomplete="off">
-      <label for="inRoom">เลขห้อง</label>
-      <input id="inRoom" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="เช่น 12" required>
-      <label for="inPhone">เบอร์โทรที่ลงทะเบียนไว้</label>
-      <input id="inPhone" type="tel" inputmode="tel" maxlength="15" placeholder="08xxxxxxxx" required>
-      <button class="primary" id="btnLogin" type="submit">เข้าสู่ระบบ</button>
-      <p id="loginMsg" class="msg" role="alert"></p>
-    </form>
-    <p class="hint">ข้อมูลในหน้านี้เป็นการดึงมาแสดงเท่านั้น ไม่มีการแก้ไขข้อมูลในระบบหอพัก</p>
-  </section>
-
-  <!-- แดชบอร์ด -->
-  <section id="viewHome" hidden>
-    <div class="card hello">
-      <div>
-        <div class="muted small">ห้อง <b id="hRoom"></b></div>
-        <div class="name" id="hName"></div>
-      </div>
-      <button id="btnRefresh" class="ghost" title="โหลดใหม่">↻</button>
-    </div>
-
-    <nav class="tabs" role="tablist">
-      <button class="tab on" data-tab="bills" role="tab">บิล/การชำระเงิน</button>
-      <button class="tab" data-tab="profile" role="tab">ข้อมูลของฉัน</button>
-    </nav>
-
-    <!-- แท็บบิล -->
-    <div id="tabBills">
-      <div id="summary" class="card summary"></div>
-      <div id="billList" class="list"></div>
-      <p class="hint" id="asOf"></p>
-    </div>
-
-    <!-- แท็บข้อมูลของฉัน -->
-    <div id="tabProfile" hidden>
-      <div class="card">
-        <h2>เบอร์โทรที่ลงทะเบียน</h2>
-        <p class="phone" id="pPhone">—</p>
-        <h3>ขอเปลี่ยนเบอร์โทร</h3>
-        <p class="muted small">คำขอจะส่งให้เจ้าของหอพักตรวจสอบก่อน <b>ยังไม่เปลี่ยนในระบบทันที</b> จนกว่าจะได้รับการยืนยัน</p>
-        <form id="formPhone" autocomplete="off">
-          <label for="inNewPhone">เบอร์ใหม่</label>
-          <input id="inNewPhone" type="tel" inputmode="tel" maxlength="15" placeholder="08xxxxxxxx" required>
-          <button class="primary" id="btnPhone" type="submit">ส่งคำขอเปลี่ยนเบอร์</button>
-          <p id="phoneMsg" class="msg" role="alert"></p>
-        </form>
-      </div>
-      <div class="card">
-        <h2>คำขอล่าสุด</h2>
-        <div id="reqList" class="muted small">ยังไม่มีคำขอ</div>
-      </div>
-    </div>
-  </section>
-
-  <div id="loading" class="loading" hidden><div class="spin"></div><div>กำลังโหลด…</div></div>
-</main>
-
-<footer class="foot"><span id="footTxt"></span></footer>
-
-<script src="config.js?v=1.0.0"></script>
-<script src="app.js?v=1.0.0"></script>
+<div id="err" hidden>ยังไม่ได้ตั้งค่า APP_URL ในไฟล์ docs/config.js</div>
+<iframe id="f" title="ARapart Tenant Portal" referrerpolicy="no-referrer" hidden></iframe>
+<script src="config.js?v=1.1.0"></script>
+<script>
+  (function () {
+    var u = (window.PORTAL_CONFIG || {}).APP_URL;
+    if (!u || /PASTE_YOUR/.test(u)) { document.getElementById('err').hidden = false; return; }
+    var f = document.getElementById('f'); f.src = u; f.hidden = false;
+  })();
+</script>
 </body>
 </html>
