@@ -1,4 +1,4 @@
-# ARapart Tenant Portal v1.4.0
+# ARapart Tenant Portal v1.4.1
 เว็บให้ผู้เช่า login ตรวจสอบบิล/การชำระเงินของห้องตัวเอง และขอเปลี่ยนเบอร์โทร
 **แยกจากระบบ ARapart เดิมโดยสิ้นเชิง** — ดึงข้อมูลมาแสดงอย่างเดียว ไม่แก้ข้อมูลเดิม
 
@@ -41,7 +41,7 @@
 2. ใน channel นั้น แท็บ **LIFF** → Add: Size = Full · **Endpoint URL = ลิงก์ GitHub Pages ของ Portal** (`https://<user>.github.io/<repo>/`) · Scopes = ติ๊ก **openid** และ **profile** → ได้ **LIFF ID** (เช่น `1234567890-AbcdEfgh`)
 3. เปลี่ยนสถานะ channel เป็น **Published** (ถ้าไม่ publish จะมีแค่ผู้ดูแลที่ล็อกอินได้)
 4. ใน Apps Script ของ Portal: ใส่โค้ดเวอร์ชันใหม่ → รัน `setup()` 1 ครั้ง (ต้องกดอนุญาตสิทธิ์ใหม่: *เชื่อมต่อบริการภายนอก* เพื่อตรวจ token กับ LINE และสร้างชีต "ตั้งค่า" + "ผูกไลน์") → **Deploy → Manage deployments → Edit → New version**
-5. อัปโหลด `docs/*` ขึ้น GitHub Pages (หน้าครอบเวอร์ชัน 1.4.0)
+5. อัปโหลด `docs/*` ขึ้น GitHub Pages (หน้าครอบเวอร์ชัน 1.4.1)
 6. ในระบบ ARapart เดิม (v7.107): ⚙️ ตั้งค่า → การ์ด 🌐 เว็บผู้เช่า — เข้าสู่ระบบด้วย LINE → ใส่ **Channel ID** + **LIFF ID** → ติ๊กเปิด → บันทึก
 
 ### ความปลอดภัย / ข้อควรรู้
