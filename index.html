@@ -16,18 +16,47 @@
 <style>
   html,body{margin:0;height:100%;background:#0f766e;font-family:system-ui,sans-serif}
   iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#f1f5f9}
-  #err{color:#fff;padding:24px;text-align:center}
+  #err,#lmsg{color:#fff;padding:24px;text-align:center}
+  #lmsg a{color:#fff}
 </style>
 </head>
 <body>
 <div id="err" hidden>ยังไม่ได้ตั้งค่า APP_URL ในไฟล์ docs/config.js</div>
+<div id="lmsg" hidden></div>
 <iframe id="f" title="ARapart Tenant Portal" referrerpolicy="no-referrer" hidden></iframe>
-<script src="config.js?v=1.2.0"></script>
+<script src="config.js?v=1.4.0"></script>
 <script>
   (function () {
-    var u = (window.PORTAL_CONFIG || {}).APP_URL;
+    var cfg = window.PORTAL_CONFIG || {};
+    var u = cfg.APP_URL;
     if (!u || /PASTE_YOUR/.test(u)) { document.getElementById('err').hidden = false; return; }
-    var f = document.getElementById('f'); f.src = u; f.hidden = false;
+    var f = document.getElementById('f'), lm = document.getElementById('lmsg');
+    function open(src) { f.src = src; f.hidden = false; lm.hidden = true; }
+    function show(html) { lm.innerHTML = html; lm.hidden = false; }
+
+    // [v1.4.0] เข้าสู่ระบบด้วย LINE: ปุ่มในเว็บพาไป https://liff.line.me/<LIFF_ID>/?lid=<LIFF_ID> → กลับมาที่หน้านี้
+    // หน้านี้ล็อกอิน LINE ด้วย LIFF แล้วส่ง ID token ให้ Apps Script ตรวจ (?lt=) · ไม่มี ?lid= = เปิดเว็บแบบปกติ
+    var lid = '';
+    try { lid = new URLSearchParams(location.search).get('lid') || ''; } catch (e) {}
+    if (!/^\d{10}-[A-Za-z0-9]{8}$/.test(lid)) lid = '';
+    if (!lid) { open(u); return; }
+
+    var base = location.origin + location.pathname;
+    function fail(msg) { show(msg + '<br><a href="' + base + '">กลับไปหน้าเข้าสู่ระบบ</a>'); }
+    show('กำลังเชื่อมต่อ LINE…');
+    var sc = document.createElement('script');
+    sc.src = 'https://static.line-scdn.net/liff/edge/2/sdk.js';
+    sc.onerror = function () { fail('โหลด LINE ไม่ได้ กรุณาลองใหม่'); };
+    sc.onload = function () {
+      liff.init({ liffId: lid }).then(function () {
+        if (!liff.isLoggedIn()) { liff.login({ redirectUri: base + '?lid=' + encodeURIComponent(lid) }); return; }
+        var t = liff.getIDToken();
+        if (!t) { fail('ไม่ได้รับสิทธิ์จาก LINE (ต้องเปิด scope openid ใน LIFF)'); return; }
+        try { history.replaceState(null, '', base); } catch (e) {}
+        open(u + (u.indexOf('?') < 0 ? '?' : '&') + 'lt=' + encodeURIComponent(t));
+      }).catch(function () { fail('เข้าสู่ระบบด้วย LINE ไม่สำเร็จ'); });
+    };
+    document.head.appendChild(sc);
   })();
 </script>
 </body>
