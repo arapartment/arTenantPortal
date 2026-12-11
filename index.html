@@ -4,19 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#D9805E">
+<meta name="theme-color" content="#C86D51">
 <title>ARapart ผู้เช่า</title>
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-title" content="ARapart">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
-  html,body{margin:0;height:100%;background:#1E1915;font-family:system-ui,sans-serif}
-  iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#1E1915}
+  html,body{margin:0;height:100%;background:#C86D51;font-family:system-ui,sans-serif}
+  iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#FAF7F2}
   #err,#lmsg{color:#fff;padding:24px;text-align:center}
   #lmsg a{color:#fff}
 </style>
@@ -25,7 +24,7 @@
 <div id="err" hidden>ยังไม่ได้ตั้งค่า APP_URL ในไฟล์ docs/config.js</div>
 <div id="lmsg" hidden></div>
 <iframe id="f" title="ARapart Tenant Portal" referrerpolicy="no-referrer" hidden></iframe>
-<script src="config.js?v=1.17.1"></script>
+<script src="config.js?v=1.20.0"></script>
 <script>
   (function () {
     var cfg = window.PORTAL_CONFIG || {};
@@ -37,7 +36,10 @@
 
     // [v1.4.0] เข้าสู่ระบบด้วย LINE: ปุ่มในเว็บพาไป https://liff.line.me/<LIFF_ID>/?lid=<LIFF_ID> → กลับมาที่หน้านี้
     // หน้านี้ล็อกอิน LINE ด้วย LIFF แล้วส่ง ID token ให้ Apps Script ตรวจ (?lt=) · ไม่มี ?lid= = เปิดเว็บแบบปกติ
-    var lid = '';
+    var lid = '', gid = '';
+    // [v1.20.0] ลงชื่อเข้าใช้ด้วย Google: ปุ่มในเว็บพามาที่ ?gid=<Client ID> → แสดงปุ่มของ Google → ส่ง ID token ให้ Apps Script (?gt=)
+    try { gid = new URLSearchParams(location.search).get('gid') || ''; } catch (e) {}
+    if (/^[\w-]+\.apps\.googleusercontent\.com$/.test(gid)) { googleLogin(gid); return; }
     try { lid = new URLSearchParams(location.search).get('lid') || ''; } catch (e) {}
     if (!/^\d{10}-[A-Za-z0-9]{8}$/.test(lid)) lid = '';
     if (!lid) { open(u); return; }
@@ -58,6 +60,23 @@
       }).catch(function () { fail('เข้าสู่ระบบด้วย LINE ไม่สำเร็จ'); });
     };
     document.head.appendChild(sc);
+
+    function googleLogin(clientId) {
+      var home = location.origin + location.pathname;
+      var back = '<br><br><a href="' + home + '">กลับไปหน้าเข้าสู่ระบบ</a>';
+      show('ลงชื่อเข้าใช้ด้วย Google<div id="gbtn" style="display:flex;justify-content:center;margin-top:20px"></div>' + back);
+      var s = document.createElement('script');
+      s.src = 'https://accounts.google.com/gsi/client';
+      s.onerror = function () { show('โหลด Google ไม่ได้ กรุณาลองใหม่' + back); };
+      s.onload = function () {
+        google.accounts.id.initialize({ client_id: clientId, callback: function (r) {
+          try { history.replaceState(null, '', home); } catch (e) {}
+          open(u + (u.indexOf('?') < 0 ? '?' : '&') + 'gt=' + encodeURIComponent(r.credential));
+        } });
+        google.accounts.id.renderButton(document.getElementById('gbtn'), { theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', width: 260 });
+      };
+      document.head.appendChild(s);
+    }
   })();
 </script>
 </body>

@@ -1,20 +1,34 @@
 # CHANGELOG — ARapart Tenant Portal
 
-## v1.17.1 (2026-12-11) — ธีมมืดเอิร์ธโทน (Warm Sanctuary Dark) เป็นธีมหลักเสมอ · วิธีแก้ LINE "400 Bad Request"
+## v1.20.0 (2026-12-11) — เฟส 3: ลงชื่อเข้าใช้ด้วย Google
 | ไฟล์ | สิ่งที่ทำ |
 |---|---|
-| `apps-script/Style.html` | ย้ายพาเลตต์มืดเป็นค่าหลักใน `:root` (พื้น `#1E1915` · การ์ด `#2A231E` · ตัวอักษร `#F3EBDD` · แบรนด์/แถบหัว `#D9805F` · เส้น `#3D342D`) + `color-scheme:dark` → **ไม่ขึ้นกับโหมดสว่าง/มืดของเครื่องอีกต่อไป** · ลบ `@media (prefers-color-scheme)` ทั้งหมด (chip ค้างบางส่วน / แบนเนอร์แชต ใช้สีมืดตรงๆ) · การ์ดสรุป: ส้มดินเผา `#D9805E→#C4694A` · เขียว "ไม่มียอดค้างชำระ" `#5A7D63→#4E6F57` · เงาปรับเป็นเงาเข้ม · ตัวอักษรบนปุ่ม/ป้ายสีอำพัน (`.act-pay` `.nl .lg`) เปลี่ยนจากขาวเป็นสีเข้มเพื่อให้อ่านชัด |
-| `apps-script/Index.html` | `theme-color` `#D9805E` · เพิ่ม `<meta name="color-scheme" content="dark">` |
-| `docs/index.html` | พื้นหน้าครอบ/iframe เป็น `#1E1915` (กันแฟลชขาวตอนโหลด) · `theme-color` `#D9805E` · `color-scheme` dark · `config.js?v=1.17.1` |
-| `docs/manifest.webmanifest` | `background_color` `#1E1915` · `theme_color` `#D9805E` |
-| `README.md` | เพิ่มหัวข้อแก้ปัญหา LINE "400 Bad Request — channel is now developing status" |
-| `apps-script/Code.gs`, `VERSION`, `CHANGELOG.md` | อัปเดตเป็น 1.17.1 (ส่วน `App.html` `I18n.html` แก้เฉพาะหัวไฟล์ระบุเวอร์ชัน · ไม่มีการเปลี่ยนการทำงาน) |
+| `apps-script/Code.gs` | ตรวจ ID token ของ Google · ผูกบัญชีกับห้อง · ค่าตั้งค่า `GOOGLE_LOGIN` `GOOGLE_CLIENT_ID` `PORTAL_PAGE_URL` |
+| `docs/index.html` | หน้าปุ่ม Google (`?gid=`) |
+| `apps-script/Index.html`, `App.html`, `Style.html`, `I18n.html` | ปุ่ม Google อยู่ก่อน LINE · ข้อความผูกบัญชี 3 ภาษา |
+| `README.md`, `VERSION`, `CHANGELOG.md` | วิธีตั้งค่า · อัปเดตเป็น 1.20.0 |
 
-**หลังอัปเดต:** วาง `Style.html` + `Index.html` + `Code.gs` (+ `App.html` `I18n.html` ถ้าต้องการให้เลขเวอร์ชันตรงกัน) → Deploy → New version → อัปโหลด `docs/*` · ไม่ต้องรัน `setup()` · ไม่แตะข้อมูล/ชีต
+**หลังอัปเดต:** ดูหัวข้อ "ลงชื่อเข้าใช้ด้วย Google" ใน README
 
-**เรื่อง LINE 400 Bad Request:** ไม่ใช่บั๊กในโค้ด — LINE Login channel ยังเป็นสถานะ **Developing** (เฉพาะ Admin/Developer/Tester เข้าได้) → ไปที่ LINE Developers Console เปลี่ยนเป็น **Published** หรือเพิ่มผู้ทดสอบที่แท็บ Roles (ขั้นตอนเต็มใน README)
+## v1.19.0 (2026-12-11) — เฟส 2: การ์ดประกาศหน้าเข้าสู่ระบบ
+| ไฟล์ | สิ่งที่ทำ |
+|---|---|
+| `apps-script/Index.html`, `App.html`, `Style.html`, `I18n.html` | การ์ดประกาศบนสุดหน้า login (3 ภาษา) |
+| `apps-script/Code.gs` | ค่าตั้งค่า `ANNOUNCE_ON` `ANNOUNCE_TEXT` `ANNOUNCE_TEXT_EN` `ANNOUNCE_TEXT_MY` |
+| `docs/index.html`, `README.md`, `VERSION`, `CHANGELOG.md` | อัปเดตเป็น 1.19.0 |
 
-- ⚠ ธีมสว่างถูกเอาออก (ผู้เช่าที่ใช้เครื่องโหมดสว่างจะเห็นธีมมืดด้วย) · ไอคอนแอปไม่เปลี่ยน · ผู้เช่าที่ติดตั้งไว้บนหน้าจอแล้วอาจเห็นสีพื้นตอนเปิดแอปเป็นสีเดิมจนกว่าจะลบแล้วเพิ่มใหม่
+**หลังอัปเดต:** วาง `Code.gs` `Index.html` `App.html` `I18n.html` `Style.html` → รัน `setup()` 1 ครั้ง → Deploy → New version → อัปโหลด `docs/index.html`
+
+## v1.18.0 (2026-12-11) — เฟส 1: การ์ดชำระเงิน · ออกจากสนทนา · แจ้งชำระค่าห้อง · สถานะนัดชำระ
+| ไฟล์ | สิ่งที่ทำ |
+|---|---|
+| `apps-script/App.html` | เลขที่บัญชีว่าง → ซ่อนการ์ดช่องทางการชำระเงิน · การ์ดบิล/ยอดค้างแสดงสถานะ "นัดชำระ" + วันนัด |
+| `apps-script/Index.html` | ปุ่ม ← ในหน้าสนทนา เปลี่ยนเป็น "ออกจากสนทนา" · "แจ้งชำระค่าห้อง" |
+| `apps-script/I18n.html` | ข้อความใหม่ `chat_end` `st_appoint` · `act_notify` = แจ้งชำระค่าห้อง |
+| `apps-script/Style.html` | สไตล์ปุ่มออกจากสนทนา (ติดบนจอ) และสถานะนัดชำระ |
+| `apps-script/Code.gs`, `docs/index.html`, `README.md`, `VERSION`, `CHANGELOG.md` | อัปเดตเป็น 1.18.0 |
+
+**หลังอัปเดต:** วาง `Code.gs` `Index.html` `App.html` `I18n.html` `Style.html` → Deploy → New version → อัปโหลด `docs/index.html` (ไม่ต้องรัน `setup()`)
 
 ## v1.17.0 (2026-12-11) — เลือกภาษาที่ให้อ่านได้ · ช่องทางชำระเงินเปิด/ปิด + "เร็วๆ นี้" · ใส่รหัสผิดพาไปลืมรหัสผ่าน
 | ไฟล์ | สิ่งที่ทำ |
