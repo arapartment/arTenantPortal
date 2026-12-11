@@ -1,5 +1,16 @@
 # CHANGELOG — ARapart Tenant Portal
 
+## v1.24.0 (2026-12-11) — เลือกบทบาทด้วย dropdown (ผู้เช่า / ผู้ดูแลระบบ)
+| ไฟล์ | สิ่งที่ทำ |
+|---|---|
+| `apps-script/Index.html` | ลิงก์ "สำหรับแอดมิน" เปลี่ยนเป็น dropdown มุมขวาล่างของการ์ด (ผู้เช่า = ค่าเริ่มต้น · ผู้ดูแลระบบ) ทั้งหน้า login ผู้เช่าและหน้า login แอดมิน · ลบข้อความ "ดูรายชื่อและเบอร์โทรผู้เช่า · ทุกการเข้าดูและคัดลอกเบอร์ถูกบันทึกไว้" |
+| `apps-script/App.html` | สลับหน้าตามบทบาทที่เลือก |
+| `apps-script/I18n.html` | ข้อความ `role_tenant` `role_admin` `role_label` 3 ภาษา |
+| `apps-script/Style.html` | สไตล์ dropdown |
+| `apps-script/Code.gs`, `docs/index.html`, `README.md`, `VERSION`, `CHANGELOG.md` | อัปเดตเป็น 1.24.0 |
+
+**หลังอัปเดต:** วาง `Code.gs` `Index.html` `App.html` `I18n.html` `Style.html` → Deploy → New version → อัปโหลด `docs/index.html`
+
 ## v1.23.0 (2026-12-11) — จดจำอุปกรณ์นี้ (ค่าเริ่มต้น) + เข้าสู่ระบบแอดมินดูรายชื่อ/เบอร์
 | ไฟล์ | สิ่งที่ทำ |
 |---|---|
