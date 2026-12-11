@@ -1,5 +1,15 @@
 # CHANGELOG — ARapart Tenant Portal
 
+## v1.21.0 (2026-12-11) — คู่มือเป็นปัจจุบัน และแก้เองได้ในชีต "คู่มือ"
+| ไฟล์ | สิ่งที่ทำ |
+|---|---|
+| `apps-script/GuideData.gs` (ใหม่) | ข้อความคู่มือมาตรฐาน · สร้าง/อ่านชีต "คู่มือ" · `resetGuide()` |
+| `apps-script/Code.gs` | คำสั่ง `guide` · `setup()` สร้างชีตคู่มือ |
+| `apps-script/App.html`, `I18n.html` | คู่มือโหลดจากชีต (เอาเนื้อหาเดิมออกจาก `I18n.html`) |
+| `docs/index.html`, `README.md`, `VERSION`, `CHANGELOG.md` | อัปเดตเป็น 1.21.0 |
+
+**หลังอัปเดต:** สร้างไฟล์สคริปต์ `GuideData` แล้ววางโค้ด · วาง `Code.gs` `App.html` `I18n.html` → รัน `setup()` 1 ครั้ง → Deploy → New version → อัปโหลด `docs/index.html`
+
 ## v1.20.0 (2026-12-11) — เฟส 3: ลงชื่อเข้าใช้ด้วย Google
 | ไฟล์ | สิ่งที่ทำ |
 |---|---|
