@@ -9,29 +9,146 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="dns-prefetch" href="https://script.googleusercontent.com">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ARapart">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
   html,body{margin:0;height:100%;overscroll-behavior:none;background:#1E3A8A;font-family:system-ui,sans-serif}
-  iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#F8FAFC}
+  iframe{position:fixed;left:0;right:0;bottom:0;top:var(--bn,0px);width:100%;height:auto;border:0;background:#F8FAFC}
   #err,#lmsg{color:#fff;padding:24px;text-align:center}
   #lmsg a{color:#fff}
+  [hidden]{display:none!important}
+  /* หน้าจอรอโหลด (Apps Script เปิดครั้งแรกใช้เวลาสักครู่) */
+  #splash{position:fixed;inset:0;z-index:4;background:#1E3A8A;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+  #splash b{font-size:22px;letter-spacing:.3px}
+  .sp{width:34px;height:34px;border:4px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  /* แถบเชิญติดตั้งทางลัด (บนสุด · ดัน iframe ลงมา) */
+  #ib{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;background:#EFF6FF;color:#1E3A8A;border-bottom:1px solid #DBEAFE;font-size:14px;line-height:1.3}
+  #ib img{width:30px;height:30px;border-radius:7px;flex:none}
+  #ib span{flex:1;min-width:0;font-weight:600}
+  #ib button{font:inherit;border:0;border-radius:9999px;cursor:pointer}
+  #ibGo{background:#2563EB;color:#fff;font-weight:700;padding:8px 14px;flex:none}
+  #ibX{background:transparent;color:#1E3A8A;font-size:18px;line-height:1;width:32px;height:32px;flex:none}
+  /* หน้าต่างวิธีติดตั้ง */
+  #hw{position:fixed;inset:0;z-index:9;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center}
+  #hw .sh{background:#fff;color:#1E293B;width:100%;max-width:520px;border-radius:16px 16px 0 0;padding:22px 22px calc(22px + env(safe-area-inset-bottom,0px));box-shadow:0 -12px 40px -8px rgba(15,23,42,.25);font-size:15px;line-height:1.55}
+  #hw h2{margin:0 0 10px;font-size:18px;color:#1E3A8A}
+  #hw ol{margin:0 0 16px;padding-left:22px}#hw li{margin:6px 0}
+  #hw p{margin:0 0 14px}
+  #hwOk{display:block;width:100%;font:inherit;font-weight:700;background:#2563EB;color:#fff;border:0;border-radius:9999px;padding:12px;cursor:pointer}
+  @media (prefers-color-scheme:dark){#ib{background:#172554;color:#DBEAFE;border-color:#1E3A8A}#ibX{color:#DBEAFE}#hw .sh{background:#1E293B;color:#F1F5F9}#hw h2{color:#93B4F8}}
 </style>
 </head>
 <body>
 <div id="err" hidden>ยังไม่ได้ตั้งค่า APP_URL ในไฟล์ docs/config.js</div>
 <div id="lmsg" hidden></div>
+<div id="splash" hidden><b>ARapart</b><div class="sp" aria-hidden="true"></div></div>
+<div id="ib" hidden><img src="icon-192.png" alt="" width="30" height="30"><span id="ibT"></span><button type="button" id="ibGo"></button><button type="button" id="ibX" aria-label="close">✕</button></div>
+<div id="hw" hidden role="dialog" aria-modal="true"><div class="sh"><h2 id="hwT"></h2><div id="hwB"></div><button type="button" id="hwOk"></button></div></div>
 <iframe id="f" title="ARapart Tenant Portal" referrerpolicy="no-referrer" hidden></iframe>
-<script src="config.js?v=1.24.0"></script>
+<script src="config.js?v=1.25.0"></script>
+<script>
+/* [v1.25.0] ติดตั้งทางลัดลงมือถือ (PWA)
+ * - Android/Chrome/Edge: จับ beforeinstallprompt → แถบเชิญบนสุด + ปุ่ม "ติดตั้ง" เปิดหน้าต่างติดตั้งของระบบ
+ * - iPhone/iPad: ไม่มีหน้าต่างติดตั้งให้เรียก → แถบเชิญ + หน้าต่างสอน "แชร์ → เพิ่มไปยังหน้าจอโฮม"
+ * - เปิดผ่านเบราว์เซอร์ในแอป (LINE ฯลฯ): ติดตั้งไม่ได้ → บอกให้เปิดด้วย Safari/Chrome
+ * - ปุ่ม "ติดตั้งลงหน้าจอหลัก" ในหน้า ข้อมูลห้อง ของเว็บ ส่งคำขอมาทาง postMessage (type = arapart-install)
+ * - ติดตั้งแล้ว / เปิดจากไอคอน (standalone) → ไม่แสดงแถบ · กด ✕ = ซ่อน 14 วัน
+ */
+var PWA = (function () {
+  var T = {
+    th: { bar: 'ติดตั้งทางลัดลงมือถือ', go: 'ติดตั้ง', how: 'วิธีติดตั้ง', ok: 'เข้าใจแล้ว', done: 'ติดตั้งแล้ว — เปิดจากไอคอนบนหน้าจอหลักได้เลย',
+      iosT: 'เพิ่มลงหน้าจอโฮม (iPhone / iPad)', ios: ['แตะปุ่ม <b>แชร์</b> (ไอคอนสี่เหลี่ยมมีลูกศรชี้ขึ้น) ที่แถบด้านล่างหรือด้านบนของ Safari', 'เลื่อนลงแล้วแตะ <b>เพิ่มไปยังหน้าจอโฮม</b>', 'แตะ <b>เพิ่ม</b> มุมขวาบน'],
+      andT: 'ติดตั้งลงหน้าจอหลัก (Android)', and: ['แตะเมนู <b>⋮</b> มุมขวาบนของเบราว์เซอร์', 'เลือก <b>ติดตั้งแอป</b> หรือ <b>เพิ่มลงหน้าจอหลัก</b>', 'ยืนยันด้วย <b>ติดตั้ง</b>'],
+      appT: 'ต้องเปิดด้วยเบราว์เซอร์ก่อน', app: ['แตะเมนู <b>⋯</b> หรือไอคอนแชร์ในแอปนี้', 'เลือก <b>เปิดในเบราว์เซอร์</b> (Safari บน iPhone / Chrome บน Android)', 'จากนั้นกดปุ่มติดตั้งอีกครั้ง'] },
+    en: { bar: 'Install shortcut on your phone', go: 'Install', how: 'How to', ok: 'Got it', done: 'Already installed — open it from your home screen icon',
+      iosT: 'Add to Home Screen (iPhone / iPad)', ios: ['Tap the <b>Share</b> button (square with an up arrow) in Safari’s toolbar', 'Scroll down and tap <b>Add to Home Screen</b>', 'Tap <b>Add</b> at the top right'],
+      andT: 'Add to home screen (Android)', and: ['Tap the <b>⋮</b> menu at the top right of your browser', 'Choose <b>Install app</b> or <b>Add to Home screen</b>', 'Confirm with <b>Install</b>'],
+      appT: 'Open in your browser first', app: ['Tap the <b>⋯</b> menu or the share icon in this app', 'Choose <b>Open in browser</b> (Safari on iPhone / Chrome on Android)', 'Then tap the install button again'] },
+    my: { bar: 'ဖုန်းတွင် အတိုကောက်ခလုတ် ထည့်သွင်းရန်', go: 'ထည့်သွင်းရန်', how: 'နည်းလမ်း', ok: 'နားလည်ပါပြီ', done: 'ထည့်သွင်းပြီးပါပြီ — ပင်မစခရင်ရှိ အိုင်ကွန်မှ ဖွင့်နိုင်သည်',
+      iosT: 'Home Screen သို့ ထည့်ရန် (iPhone / iPad)', ios: ['Safari ၏ ဘားတွင် <b>Share</b> ခလုတ်ကို နှိပ်ပါ (မြှားအပေါ်ညွှန်သော လေးထောင့်ပုံ)', 'အောက်သို့ဆွဲပြီး <b>Add to Home Screen</b> ကို နှိပ်ပါ', 'ညာဘက်အပေါ်ရှိ <b>Add</b> ကို နှိပ်ပါ'],
+      andT: 'ပင်မစခရင်သို့ ထည့်ရန် (Android)', and: ['ဘရောက်ဇာ၏ ညာဘက်အပေါ်ရှိ <b>⋮</b> မီနူးကို နှိပ်ပါ', '<b>Install app</b> သို့မဟုတ် <b>Add to Home screen</b> ကို ရွေးပါ', '<b>Install</b> ဖြင့် အတည်ပြုပါ'],
+      appT: 'ဘရောက်ဇာဖြင့် ဦးစွာဖွင့်ပါ', app: ['ဤအက်ပ်ရှိ <b>⋯</b> မီနူး သို့မဟုတ် Share အိုင်ကွန်ကို နှိပ်ပါ', '<b>Open in browser</b> ကို ရွေးပါ (iPhone တွင် Safari / Android တွင် Chrome)', 'ထို့နောက် ထည့်သွင်းရန်ခလုတ်ကို ထပ်နှိပ်ပါ'] }
+  };
+  var ua = navigator.userAgent || '', KX = 'arapart_pwa_x', KOK = 'arapart_pwa_ok', ev = null, lang = 'th';
+  try { var nl = String(navigator.language || '').toLowerCase(); lang = nl.indexOf('my') === 0 ? 'my' : nl.indexOf('en') === 0 ? 'en' : 'th'; } catch (e) {}
+  var isIos = /iphone|ipad|ipod/i.test(ua) || (/macintosh/i.test(ua) && (navigator.maxTouchPoints || 0) > 1);
+  var inApp = /\bLine\/|FBAN|FBAV|Instagram|MicroMessenger|; wv\)/i.test(ua);
+  var mobile = isIos || /android/i.test(ua) || (window.matchMedia && matchMedia('(pointer: coarse)').matches);
+  var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  function get(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  var $ = function (id) { return document.getElementById(id); };
+  var loaded = false;
+
+  function setBar(on) {
+    var ib = $('ib'); ib.hidden = !on;
+    document.documentElement.style.setProperty('--bn', on ? ib.offsetHeight + 'px' : '0px');
+  }
+  function sheet(kind, lg) {
+    var d = T[lg] || T[lang], list = d[kind], title = d[kind + 'T'];
+    $('hwT').textContent = title;
+    $('hwB').innerHTML = '<ol>' + list.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol>';
+    $('hwOk').textContent = d.ok; $('hw').hidden = false;
+  }
+  $('hwOk').onclick = function () { $('hw').hidden = true; };
+  $('hw').onclick = function (e) { if (e.target === this) this.hidden = true; };
+
+  function install(lg) {          // กดติดตั้ง (จากแถบ หรือจากปุ่มในเว็บ)
+    var d = T[lg] || T[lang];
+    if (standalone) { alert2(d.done); return; }
+    if (inApp) { sheet('app', lg); return; }
+    if (ev) {
+      var e2 = ev; ev = null;
+      e2.prompt(); e2.userChoice.then(function (c) { if (c && c.outcome === 'accepted') { set(KOK, '1'); setBar(false); } else if (!isIos) ev = null; }).catch(function () {});
+      return;
+    }
+    sheet(isIos ? 'ios' : 'and', lg);
+  }
+  function alert2(msg) {          // แจ้งสั้น ๆ (ไม่ใช้ alert ของเบราว์เซอร์)
+    $('hwT').textContent = ''; $('hwB').innerHTML = '<p>' + msg + '</p>'; $('hwOk').textContent = (T[lang] || T.th).ok; $('hw').hidden = false;
+  }
+  function refresh() {
+    if (standalone || !mobile || inApp || get(KOK)) { setBar(false); return; }
+    var x = Number(get(KX)) || 0;
+    if (x && Date.now() - x < 14 * 86400000) { setBar(false); return; }
+    if (!loaded) return;                      // รอหน้าเว็บโหลดเสร็จก่อน ไม่ให้หน้าขยับระหว่างโหลด
+    if (!ev && !isIos) { setBar(false); return; }   // Android: ต้องมี beforeinstallprompt จึงโชว์แถบ (ไม่มี = ใช้ปุ่มในหน้าข้อมูลห้อง)
+    var d = T[lang];
+    $('ibT').textContent = d.bar; $('ibGo').textContent = ev ? d.go : d.how;
+    setBar(true);
+  }
+  $('ibGo').onclick = function () { install(lang); };
+  $('ibX').onclick = function () { set(KX, String(Date.now())); setBar(false); };
+
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); ev = e; refresh(); });
+  window.addEventListener('appinstalled', function () { set(KOK, '1'); ev = null; setBar(false); });
+  // ปุ่ม "ติดตั้งลงหน้าจอหลัก" ในเว็บ (iframe ซ้อนใน Apps Script) ส่งคำขอขึ้นมา
+  window.addEventListener('message', function (m) {
+    if (!/^https:\/\/([\w-]+\.)*(googleusercontent\.com|google\.com)$/.test(m.origin || '')) return;
+    var d = m.data; if (!d || d.type !== 'arapart-install') return;
+    install(d.lang === 'en' || d.lang === 'my' || d.lang === 'th' ? d.lang : lang);
+  });
+  if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js?v=1.25.0').catch(function () {}); });
+  return { ready: function () { loaded = true; refresh(); } };
+})();
+</script>
 <script>
   (function () {
     var cfg = window.PORTAL_CONFIG || {};
     var u = cfg.APP_URL;
     if (!u || /PASTE_YOUR/.test(u)) { document.getElementById('err').hidden = false; return; }
     var f = document.getElementById('f'), lm = document.getElementById('lmsg');
-    function open(src) { f.src = src; f.hidden = false; lm.hidden = true; }
+    var splash = document.getElementById('splash');
+    function open(src) {
+      f.onload = function () { splash.hidden = true; PWA.ready(); };
+      splash.hidden = false; f.src = src; f.hidden = false; lm.hidden = true;
+      setTimeout(function () { splash.hidden = true; }, 20000);   // กันค้างกรณีเครือข่ายช้ามาก
+    }
     function show(html) { lm.innerHTML = html; lm.hidden = false; }
 
     // [v1.4.0] เข้าสู่ระบบด้วย LINE: ปุ่มในเว็บพาไป https://liff.line.me/<LIFF_ID>/?lid=<LIFF_ID> → กลับมาที่หน้านี้
