@@ -1,8 +1,8 @@
-/* ARapart Tenant Portal — sw.js (v1.25.0)
+/* ARapart Tenant Portal — sw.js (v1.31.0)
  * ตัวช่วยของหน้าครอบ (GitHub Pages): ทำให้ติดตั้งลงหน้าจอหลักได้เสถียร + ไอคอน/หน้าครอบโหลดเร็วขึ้น
  * ไม่แตะคำขอไปยัง Apps Script / LINE / Google เลย (เฉพาะไฟล์ของ origin นี้) และไม่แคช config.js (เก็บ APP_URL)
  */
-const V = 'arapart-shell-1.25.0';
+const V = 'arapart-shell-1.31.0';
 const SHELL = ['index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'favicon-32.png'];
 
 self.addEventListener('install', e => {

@@ -17,7 +17,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
   html,body{margin:0;height:100%;overscroll-behavior:none;background:#1E3A8A;font-family:system-ui,sans-serif}
-  iframe{position:fixed;left:0;right:0;bottom:0;top:var(--bn,0px);width:100%;height:auto;border:0;background:#F8FAFC}
+  /* [v1.30.0] แก้เว็บถูกตัดเหลือ 150px: iframe เป็น replaced element — height:auto ไม่ยืดตาม top/bottom จึงได้ความสูงมาตรฐาน 150px · กำหนดความสูงชัดเจนแทน */
+  iframe{position:fixed;left:0;right:0;top:var(--bn,0px);width:100%;height:calc(100% - var(--bn,0px));border:0;background:#F8FAFC;display:block}
+  @supports (height:100dvh){iframe{height:calc(100dvh - var(--bn,0px))}}
   #err,#lmsg{color:#fff;padding:24px;text-align:center}
   #lmsg a{color:#fff}
   [hidden]{display:none!important}
@@ -50,7 +52,7 @@
 <div id="ib" hidden><img src="icon-192.png" alt="" width="30" height="30"><span id="ibT"></span><button type="button" id="ibGo"></button><button type="button" id="ibX" aria-label="close">✕</button></div>
 <div id="hw" hidden role="dialog" aria-modal="true"><div class="sh"><h2 id="hwT"></h2><div id="hwB"></div><button type="button" id="hwOk"></button></div></div>
 <iframe id="f" title="ARapart Tenant Portal" referrerpolicy="no-referrer" hidden></iframe>
-<script src="config.js?v=1.25.0"></script>
+<script src="config.js?v=1.31.0"></script>
 <script>
 /* [v1.25.0] ติดตั้งทางลัดลงมือถือ (PWA)
  * - Android/Chrome/Edge: จับ beforeinstallprompt → แถบเชิญบนสุด + ปุ่ม "ติดตั้ง" เปิดหน้าต่างติดตั้งของระบบ
@@ -133,7 +135,7 @@ var PWA = (function () {
     var d = m.data; if (!d || d.type !== 'arapart-install') return;
     install(d.lang === 'en' || d.lang === 'my' || d.lang === 'th' ? d.lang : lang);
   });
-  if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js?v=1.25.0').catch(function () {}); });
+  if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js?v=1.30.0').catch(function () {}); });
   return { ready: function () { loaded = true; refresh(); } };
 })();
 </script>
