@@ -10,6 +10,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link rel="dns-prefetch" href="https://script.googleusercontent.com">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -45,16 +46,26 @@
   #hw p{margin:0 0 14px}
   #hwOk{display:block;width:100%;font:inherit;font-weight:700;background:#2563EB;color:#fff;border:0;border-radius:9999px;padding:12px;cursor:pointer}
   @media (prefers-color-scheme:dark){#hw .sh{background:#1E293B;color:#F1F5F9}#hw h2{color:#93B4F8}}
+  #sw{position:fixed;inset:0;z-index:50;background:rgba(15,23,42,.65);display:flex;align-items:center;justify-content:center;padding:20px}
+  #sw>div{background:#fff;border-radius:16px;padding:14px;width:100%;max-width:340px;display:flex;flex-direction:column;gap:10px}
+  #sw img{max-width:100%;max-height:60vh;object-fit:contain;border:1px solid #E2E8F0}
+  #sw button{border:0;border-radius:10px;padding:12px;font:700 15px system-ui,sans-serif;background:#E2E8F0;color:#0F172A}
+  #sw button.go{background:#2563EB;color:#fff}
+  /* [v1.40.0] ออฟไลน์: ปุ่มลอย "ใบเสร็จในเครื่อง" + หน้าจอแจ้งตอนเปิดเว็บไม่ได้ */
+  #ob{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:8;background:#0F172A;color:#fff;text-decoration:none;font:700 14px system-ui,sans-serif;padding:11px 16px;border-radius:9999px;box-shadow:0 6px 24px rgba(15,23,42,.4);white-space:nowrap}
+  #lmsg .btn{display:inline-block;margin:6px;font:700 15px system-ui,sans-serif;background:#fff;color:#1E3A8A;border:0;border-radius:10px;padding:11px 16px;text-decoration:none;cursor:pointer}
 </style>
 </head>
 <body>
 <div id="err" hidden>ยังไม่ได้ตั้งค่า APP_URL ในไฟล์ docs/config.js</div>
 <div id="lmsg" hidden></div>
+<a id="ob" href="offline.html" hidden>📴 ใบเสร็จในเครื่อง</a>
 <div id="splash" hidden><b>ARapart</b><div class="sp" aria-hidden="true"></div></div>
 <div id="ib" hidden><button type="button" id="ibX" aria-label="close">✕</button><img src="icon-192.png" alt="" width="40" height="40"><span><b id="ibN">ARapart</b><small id="ibT"></small></span><button type="button" id="ibGo"></button></div>
 <div id="hw" hidden role="dialog" aria-modal="true"><div class="sh"><h2 id="hwT"></h2><div id="hwB"></div><button type="button" id="hwOk"></button></div></div>
 <iframe id="f" title="ARapart Tenant Portal" referrerpolicy="no-referrer" hidden></iframe>
-<script src="config.js?v=1.33.0"></script>
+<script src="config.js?v=1.36.0"></script>
+<script src="store.js?v=1.40.0"></script>
 <script>
 /* [v1.25.0] ติดตั้งทางลัดลงมือถือ (PWA)
  * - Android/Chrome/Edge: จับ beforeinstallprompt → แถบเชิญบนสุด + ปุ่ม "ติดตั้ง" เปิดหน้าต่างติดตั้งของระบบ
@@ -129,6 +140,27 @@ var PWA = (function () {
   $('ibGo').onclick = function () { install(lang); };
   $('ibX').onclick = function () { set(KX, String(Date.now())); setBar(false); };
 
+  // [v1.36.0] แชร์ใบเสร็จ: กรอบด้านในเรียกหน้าแชร์ไม่ได้ → หน้านี้แสดงรูปพร้อมปุ่มแชร์
+  function showShare(d, m) {
+    var b = d.blob;
+    if (!(b instanceof Blob) || b.type !== 'image/png' || b.size > 5242880) return;
+    var name = String(d.name || 'receipt').replace(/[^\w.-]/g, '_').slice(0, 60) + '.png';
+    var file = new File([b], name, { type: 'image/png' }), url = URL.createObjectURL(b);
+    var box = document.createElement('div'); box.id = 'sw';
+    box.innerHTML = '<div><img alt=""><button type="button" class="go">↗ แชร์ / Share</button><button type="button" class="no">ปิด / Close</button></div>';
+    box.querySelector('img').src = url;
+    function close() { URL.revokeObjectURL(url); box.remove(); }
+    function save() { var a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+    box.querySelector('.no').onclick = close;
+    box.querySelector('.go').onclick = function () {
+      if (navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file] }).then(close, function (e) { if (e.name !== 'AbortError') save(); });
+      else save();
+    };
+    var old = document.getElementById('sw'); if (old) old.remove();
+    document.body.appendChild(box);
+    m.source.postMessage({ type: 'arapart-share-ok' }, m.origin);
+  }
+
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); ev = e; refresh(); });
   window.addEventListener('appinstalled', function () { set(KOK, '1'); ev = null; setBar(false); });
   // ปุ่ม "ติดตั้งลงหน้าจอหลัก" ในเว็บ (iframe ซ้อนใน Apps Script) ส่งคำขอขึ้นมา
@@ -136,10 +168,15 @@ var PWA = (function () {
     if (!/^https:\/\/([\w-]+\.)*(googleusercontent\.com|google\.com)$/.test(m.origin || '')) return;
     var d = m.data; if (!d) return;
     if (d.type === 'arapart-name' && d.name) { var n = String(d.name).slice(0, 60); set('arapart_name', n); $('ibN').textContent = n; return; }
+    if (d.type === 'arapart-share') { showShare(d, m); return; }
+    // [v1.40.0] เก็บรูปใบเสร็จไว้ในเครื่องสำหรับพิมพ์ตอนออฟไลน์ (offline.html) · ออกจากระบบเอง = ล้าง
+    if (d.type === 'arapart-rcpt') { RcStore.put(d).catch(function () {}); return; }
+    if (d.type === 'arapart-rcpt-del') { RcStore.del(String(d.no || '')).catch(function () {}); return; }
+    if (d.type === 'arapart-rcpt-clear') { RcStore.clear().catch(function () {}); return; }
     if (d.type !== 'arapart-install') return;
     install(d.lang === 'en' || d.lang === 'my' || d.lang === 'th' ? d.lang : lang);
   });
-  if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js?v=1.33.0').catch(function () {}); });
+  if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js?v=1.40.0').catch(function () {}); });
   return { ready: function () { loaded = true; refresh(); } };
 })();
 </script>
@@ -150,10 +187,20 @@ var PWA = (function () {
     if (!u || /PASTE_YOUR/.test(u)) { document.getElementById('err').hidden = false; return; }
     var f = document.getElementById('f'), lm = document.getElementById('lmsg');
     var splash = document.getElementById('splash');
+    var ob = document.getElementById('ob'), up = false;
+    // [v1.40.0] ออฟไลน์: เปิดเว็บ (Apps Script) ไม่ได้ → แจ้ง + ทางเข้า "ใบเสร็จในเครื่อง" (พิมพ์ซ้ำได้) · กลับมาออนไลน์ → โหลดใหม่เอง
+    function offlineScreen() {
+      splash.hidden = true; f.hidden = true; ob.hidden = true;
+      show('📴 ไม่มีอินเทอร์เน็ตตอนนี้<br><small>เปิดเว็บเพื่อรับชำระไม่ได้ · ใบเสร็จที่เคยเปิดไว้พิมพ์ซ้ำได้</small><br><br><a class="btn" href="offline.html">🧾 ใบเสร็จในเครื่อง</a><button type="button" class="btn" id="retry">↻ ลองใหม่</button>');
+      document.getElementById('retry').onclick = function () { location.reload(); };
+    }
+    window.addEventListener('online', function () { ob.hidden = true; if (!up) location.reload(); });
+    window.addEventListener('offline', function () { if (up) ob.hidden = false; });
     function open(src) {
-      f.onload = function () { splash.hidden = true; PWA.ready(); };
+      if (navigator.onLine === false) { offlineScreen(); return; }
+      f.onload = function () { up = true; splash.hidden = true; PWA.ready(); };
       splash.hidden = false; f.src = src; f.hidden = false; lm.hidden = true;
-      setTimeout(function () { splash.hidden = true; }, 20000);   // กันค้างกรณีเครือข่ายช้ามาก
+      setTimeout(function () { splash.hidden = true; if (!up && navigator.onLine === false) offlineScreen(); }, 20000);   // กันค้างกรณีเครือข่ายช้ามาก
     }
     function show(html) { lm.innerHTML = html; lm.hidden = false; }
 
@@ -165,7 +212,11 @@ var PWA = (function () {
     if (/^[\w-]+\.apps\.googleusercontent\.com$/.test(gid)) { googleLogin(gid); return; }
     try { lid = new URLSearchParams(location.search).get('lid') || ''; } catch (e) {}
     if (!/^\d{10}-[A-Za-z0-9]{8}$/.test(lid)) lid = '';
-    if (!lid) { open(u); return; }
+    if (!lid) {
+      var rg = '';   // [v1.43.0] QR ลงทะเบียน ?reg=เลขห้อง → ส่งต่อเข้าเว็บด้านใน
+      try { rg = new URLSearchParams(location.search).get('reg') || ''; } catch (e) {}
+      open(/^\d{1,4}$/.test(rg) ? u + (u.indexOf('?') < 0 ? '?' : '&') + 'reg=' + rg : u); return;
+    }
 
     var base = location.origin + location.pathname;
     function fail(msg) { show(msg + '<br><a href="' + base + '">กลับไปหน้าเข้าสู่ระบบ</a>'); }

@@ -1,9 +1,10 @@
-/* ARapart Tenant Portal — sw.js (v1.33.0)
+/* ARapart Tenant Portal — sw.js (v1.40.0)
  * ตัวช่วยของหน้าครอบ (GitHub Pages): ทำให้ติดตั้งลงหน้าจอหลักได้เสถียร + ไอคอน/หน้าครอบโหลดเร็วขึ้น
+ * [v1.40.0] แคช offline.html + store.js ไว้ด้วย → เน็ตหลุดก็เปิดหน้า "ใบเสร็จในเครื่อง" แล้วพิมพ์ใบเสร็จที่เก็บไว้ได้
  * ไม่แตะคำขอไปยัง Apps Script / LINE / Google เลย (เฉพาะไฟล์ของ origin นี้) และไม่แคช config.js (เก็บ APP_URL)
  */
-const V = 'arapart-shell-1.33.0';
-const SHELL = ['index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'favicon-32.png'];
+const V = 'arapart-shell-1.43.0';
+const SHELL = ['index.html', 'offline.html', 'store.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'favicon-32.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -21,11 +22,16 @@ self.addEventListener('fetch', e => {
   const u = new URL(r.url);
   if (u.origin !== self.location.origin) return;       // ข้ามทุกอย่างที่ไม่ใช่ไฟล์ของหน้าครอบ
   if (/\/config\.js$/.test(u.pathname)) return;        // APP_URL ต้องสดเสมอ
-  if (r.mode === 'navigate') {                         // หน้าครอบ: เครือข่ายก่อน · ออฟไลน์ใช้ที่แคช
+  if (r.mode === 'navigate') {                         // หน้าครอบ: เครือข่ายก่อน · ออฟไลน์ใช้ที่แคช (แยกคีย์ index / offline ไม่ให้ทับกัน)
+    const key = /\/offline\.html$/.test(u.pathname) ? 'offline.html' : 'index.html';
     e.respondWith(
-      fetch(r).then(res => { const cp = res.clone(); caches.open(V).then(c => c.put('index.html', cp)); return res; })
-        .catch(() => caches.match('index.html'))
+      fetch(r).then(res => { if (res.ok) { const cp = res.clone(); caches.open(V).then(c => c.put(key, cp)); } return res; })
+        .catch(() => caches.match(key))
     );
+    return;
+  }
+  if (/\/store\.js$/.test(u.pathname)) {               // store.js: เครือข่ายก่อน (อัปเดตทัน) · ออฟไลน์ใช้ที่แคช
+    e.respondWith(fetch(r).then(res => { if (res.ok) { const cp = res.clone(); caches.open(V).then(c => c.put('store.js', cp)); } return res; }).catch(() => caches.match('store.js')));
     return;
   }
   if (/\.(png|webmanifest)$/.test(u.pathname)) {       // ไอคอน/manifest: แคชก่อน
