@@ -215,7 +215,9 @@ var PWA = (function () {
     if (!lid) {
       var rg = '';   // [v1.43.0] QR ลงทะเบียน ?reg=เลขห้อง → ส่งต่อเข้าเว็บด้านใน
       try { rg = new URLSearchParams(location.search).get('reg') || ''; } catch (e) {}
-      open(/^\d{1,4}$/.test(rg) ? u + (u.indexOf('?') < 0 ? '?' : '&') + 'reg=' + rg : u); return;
+      var rk = '';   // [v1.49.0] กุญแจใน QR → เข้าได้เลยครั้งแรก
+      try { rk = new URLSearchParams(location.search).get('k') || ''; } catch (e) {}
+      open(/^\d{1,4}$/.test(rg) ? u + (u.indexOf('?') < 0 ? '?' : '&') + 'reg=' + rg + (/^[0-9a-f]{20}$/.test(rk) ? '&k=' + rk : '') : u); return;
     }
 
     var base = location.origin + location.pathname;
