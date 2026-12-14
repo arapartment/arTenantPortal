@@ -1,10 +1,10 @@
-/* ARapart Tenant Portal — printer.js (v1.55.1)
+/* ARapart Tenant Portal — printer.js (v1.56.1)
  * พิมพ์ใบเสร็จตรงเข้าเครื่องพิมพ์ความร้อนพกพา (ESC/POS) จาก Chrome บน Android — ไม่ต้องลงแอปเสริม
  * การเชื่อมต่อ: บลูทูธ (Web Serial/RFCOMM · จับคู่ก่อน) · บลูทูธ BLE (Web Bluetooth) · สาย USB (WebUSB + OTG)
  * ส่งใบเสร็จเป็นรูปภาพ (GS v 0) → ภาษาไทย/พม่าไม่เพี้ยน ไม่ขึ้นกับฟอนต์ในเครื่องพิมพ์
  */
 window.RcPrinter = (function () {
-  var KEY = 'arapart_printer';
+  var KEY = 'arapart_printer2';
   var BLE_SERVICES = [0x18f0, 0xff00, 0xffe0, 0xfee7, 0xff80,
     'e7810a71-73ae-499d-8c15-faa9aef0c3f2', '49535343-fe7d-4ae5-8fa9-9fafd205e455'];
   var port = null, bleDev = null, usbDev = null;
@@ -13,7 +13,7 @@ window.RcPrinter = (function () {
   function prefs() {
     var p = {};
     try { p = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
-    if (!has(p.mode)) p.mode = has('serial') ? 'serial' : 'ble';
+    if (!has(p.mode)) p.mode = has('ble') ? 'ble' : 'serial';
     if (p.width !== 384 && p.width !== 576) p.width = 384;
     return p;
   }
@@ -92,7 +92,9 @@ window.RcPrinter = (function () {
   function ble() {
     return (bleDev ? Promise.resolve(bleDev) : navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: BLE_SERVICES }))
       .then(function (d) { bleDev = d; return d.gatt.connect(); })
-      .then(function (g) { return g.getPrimaryServices(); })
+      .then(function (g) {
+        return g.getPrimaryServices().catch(function () { throw new Error('เครื่องที่เลือกไม่รองรับการพิมพ์ทาง BLE — ตรวจว่าเลือกถูกเครื่อง หรือลองแบบจับคู่'); });
+      })
       .then(function (list) { return Promise.all(list.map(function (s) { return s.getCharacteristics(); })); })
       .then(function (groups) {
         var all = [].concat.apply([], groups);
@@ -166,10 +168,11 @@ window.RcPrinter = (function () {
     box.innerHTML = '<div role="dialog" aria-modal="true">' + (blob ? '<img alt="ใบเสร็จ">' : '<b>ตั้งค่าเครื่องพิมพ์</b>') +
       '<button type="button" class="go">' + (blob ? '🖨 พิมพ์ใบเสร็จ' : '🖨 พิมพ์ทดสอบ') + '</button><div class="msg" aria-live="polite"></div>' +
       '<details' + (blob ? '' : ' open') + '><summary>ตั้งค่าเครื่องพิมพ์ / วิธีใช้</summary>' +
-      '<select class="m" aria-label="การเชื่อมต่อ"><option value="serial">บลูทูธ (จับคู่แล้ว) — แนะนำ</option><option value="ble">บลูทูธ BLE</option><option value="usb">สาย USB (OTG)</option></select>' +
+      '<select class="m" aria-label="การเชื่อมต่อ"><option value="ble">บลูทูธ BLE (ไม่ต้องจับคู่) — แนะนำ</option><option value="serial">บลูทูธ (จับคู่แล้ว)</option><option value="usb">สาย USB (OTG)</option></select>' +
       '<select class="w" aria-label="ขนาดกระดาษ"><option value="384">กระดาษ 58 มม.</option><option value="576">กระดาษ 80 มม.</option></select>' +
       '<button type="button" class="t">พิมพ์ทดสอบ</button><button type="button" class="f">เปลี่ยนเครื่องพิมพ์</button>' +
-      '<p>ครั้งแรก: 1) เปิดเครื่องพิมพ์ 2) ตั้งค่า Android → บลูทูธ → จับคู่เครื่องพิมพ์ (ถ้าถามรหัส ลอง 0000 หรือ 1234) 3) กลับมากดพิมพ์แล้วเลือกเครื่อง</p></details>' +
+      '<p>BLE: เปิดเครื่องพิมพ์ บลูทูธ และตำแหน่ง (Location) ของมือถือ → กดพิมพ์ → เลือกเครื่อง · แบบจับคู่แล้ว: จับคู่ในตั้งค่าบลูทูธของ Android ก่อน (รหัส 0000 หรือ 1234)</p></details>' +
+      '<button type="button" class="alt" hidden></button>' +
       '<button type="button" class="x">ปิด</button></div>';
     var q = function (s) { return box.querySelector(s); }, msg = q('.msg');
     if (blob) q('img').src = url;
@@ -177,11 +180,17 @@ window.RcPrinter = (function () {
     q('.m').onchange = q('.w').onchange = function () { save({ mode: q('.m').value, width: Number(q('.w').value) }); port = bleDev = usbDev = null; };
     function run(src) {
       var bs = box.querySelectorAll('.go,.t');
-      bs.forEach(function (b) { b.disabled = true; }); msg.textContent = 'กำลังพิมพ์…';
+      bs.forEach(function (b) { b.disabled = true; }); msg.textContent = 'กำลังพิมพ์…'; q('.alt').hidden = true;
       print(src).then(function () { msg.textContent = '✓ ส่งไปเครื่องพิมพ์แล้ว'; }, function (e) {
         msg.textContent = e && e.name === 'NotFoundError' ? 'ยังไม่ได้เลือกเครื่องพิมพ์' :
           e && (e.name === 'NetworkError' || e.name === 'InvalidStateError') ? 'ต่อเครื่องพิมพ์ไม่ได้ — ตรวจว่าเปิดเครื่องอยู่และอยู่ใกล้ แล้วกดอีกครั้ง' :
           (e && e.message) || 'พิมพ์ไม่สำเร็จ';
+        // [v1.56.1] ต่อไม่ได้ → ปุ่มลองอีกวิธีในแตะเดียว
+        var other = q('.m').value === 'ble' ? 'serial' : 'ble';
+        if (has(other)) {
+          var a = q('.alt'); a.hidden = false; a.textContent = other === 'ble' ? '🔁 ลองแบบ BLE (ไม่ต้องจับคู่)' : '🔁 ลองแบบจับคู่แล้ว';
+          a.onclick = function () { q('.m').value = other; q('.m').onchange(); run(src); };
+        }
       }).then(function () { bs.forEach(function (b) { b.disabled = false; }); });
     }
     q('.go').onclick = function () { run(blob); };
