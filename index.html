@@ -66,7 +66,7 @@
 <iframe id="f" title="ARapart Tenant Portal" referrerpolicy="no-referrer" hidden></iframe>
 <script src="config.js?v=1.36.0"></script>
 <script src="store.js?v=1.40.0"></script>
-<script src="printer.js?v=1.56.1"></script>
+<script src="printer.js?v=1.57.0"></script>
 <script>
 /* [v1.25.0] ติดตั้งทางลัดลงมือถือ (PWA)
  * - Android/Chrome/Edge: จับ beforeinstallprompt → แถบเชิญบนสุด + ปุ่ม "ติดตั้ง" เปิดหน้าต่างติดตั้งของระบบ
@@ -170,9 +170,11 @@ var PWA = (function () {
     var d = m.data; if (!d) return;
     if (d.type === 'arapart-name' && d.name) { var n = String(d.name).slice(0, 60); set('arapart_name', n); $('ibN').textContent = n; return; }
     if (d.type === 'arapart-share') { showShare(d, m); return; }
+    if (d.type === 'arapart-bt-prepare') { RcPrinter.prepare(); m.source.postMessage({ type: 'arapart-bt-ok' }, m.origin); return; }   // [v1.57.0]
+    if (d.type === 'arapart-bt-setup') { RcPrinter.dialog(null); m.source.postMessage({ type: 'arapart-bt-ok' }, m.origin); return; }
     if (d.type === 'arapart-bt-print') {     // [v1.55.0] พิมพ์เครื่องพกพา
       if (!(d.blob instanceof Blob) || d.blob.type !== 'image/png' || d.blob.size > 5242880) return;
-      RcPrinter.dialog(d.blob); m.source.postMessage({ type: 'arapart-bt-ok' }, m.origin); return;
+      if (d.auto === true) RcPrinter.auto(d.blob); else RcPrinter.dialog(d.blob); m.source.postMessage({ type: 'arapart-bt-ok' }, m.origin); return;
     }
     // [v1.40.0] เก็บรูปใบเสร็จไว้ในเครื่องสำหรับพิมพ์ตอนออฟไลน์ (offline.html) · ออกจากระบบเอง = ล้าง
     if (d.type === 'arapart-rcpt') { RcStore.put(d).catch(function () {}); return; }
@@ -181,7 +183,7 @@ var PWA = (function () {
     if (d.type !== 'arapart-install') return;
     install(d.lang === 'en' || d.lang === 'my' || d.lang === 'th' ? d.lang : lang);
   });
-  if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js?v=1.56.1').catch(function () {}); });
+  if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js?v=1.57.0').catch(function () {}); });
   return { ready: function () { loaded = true; refresh(); } };
 })();
 </script>
