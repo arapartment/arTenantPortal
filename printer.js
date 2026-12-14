@@ -1,4 +1,4 @@
-/* ARapart Tenant Portal — printer.js (v1.63.0)
+/* ARapart Tenant Portal — printer.js (v1.64.0)
  * พิมพ์ใบเสร็จตรงเข้าเครื่องพิมพ์ความร้อนพกพา (ESC/POS) จาก Chrome บน Android — ไม่ต้องลงแอปเสริม
  * การเชื่อมต่อ: บลูทูธ (Web Serial/RFCOMM · จับคู่ก่อน) · บลูทูธ BLE (Web Bluetooth) · สาย USB (WebUSB + OTG)
  * ส่งใบเสร็จเป็นรูปภาพ (GS v 0) → ภาษาไทย/พม่าไม่เพี้ยน ไม่ขึ้นกับฟอนต์ในเครื่องพิมพ์
