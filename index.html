@@ -59,14 +59,14 @@
 <body>
 <div id="err" hidden>ยังไม่ได้ตั้งค่า APP_URL ในไฟล์ docs/config.js</div>
 <div id="lmsg" hidden></div>
-<a id="ob" href="offline.html" hidden>📴 ใบเสร็จในเครื่อง</a>
+<a id="ob" href="offline.html" hidden>📴 เอกสารในเครื่อง</a>
 <div id="splash" hidden><b>ARapart</b><div class="sp" aria-hidden="true"></div></div>
 <div id="ib" hidden><button type="button" id="ibX" aria-label="close">✕</button><img src="icon-192.png" alt="" width="40" height="40"><span><b id="ibN">ARapart</b><small id="ibT"></small></span><button type="button" id="ibGo"></button></div>
 <div id="hw" hidden role="dialog" aria-modal="true"><div class="sh"><h2 id="hwT"></h2><div id="hwB"></div><button type="button" id="hwOk"></button></div></div>
 <iframe id="f" title="ARapart Tenant Portal" referrerpolicy="no-referrer" hidden></iframe>
 <script src="config.js?v=1.36.0"></script>
 <script src="store.js?v=1.40.0"></script>
-<script src="printer.js?v=1.60.2"></script>
+<script src="printer.js?v=1.63.0"></script>
 <script>
 /* [v1.25.0] ติดตั้งทางลัดลงมือถือ (PWA)
  * - Android/Chrome/Edge: จับ beforeinstallprompt → แถบเชิญบนสุด + ปุ่ม "ติดตั้ง" เปิดหน้าต่างติดตั้งของระบบ
@@ -192,7 +192,7 @@ var PWA = (function () {
     if (d.type !== 'arapart-install') return;
     install(d.lang === 'en' || d.lang === 'my' || d.lang === 'th' ? d.lang : lang);
   });
-  if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js?v=1.60.2').catch(function () {}); });
+  if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js?v=1.63.0').catch(function () {}); });
   return { ready: function () { loaded = true; refresh(); } };
 })();
 </script>
@@ -207,7 +207,7 @@ var PWA = (function () {
     // [v1.40.0] ออฟไลน์: เปิดเว็บ (Apps Script) ไม่ได้ → แจ้ง + ทางเข้า "ใบเสร็จในเครื่อง" (พิมพ์ซ้ำได้) · กลับมาออนไลน์ → โหลดใหม่เอง
     function offlineScreen() {
       splash.hidden = true; f.hidden = true; ob.hidden = true;
-      show('📴 ไม่มีอินเทอร์เน็ตตอนนี้<br><small>เปิดเว็บเพื่อรับชำระไม่ได้ · ใบเสร็จที่เคยเปิดไว้พิมพ์ซ้ำได้</small><br><br><a class="btn" href="offline.html">🧾 ใบเสร็จในเครื่อง</a><button type="button" class="btn" id="retry">↻ ลองใหม่</button>');
+      show('📴 ไม่มีอินเทอร์เน็ตตอนนี้<br><small>เปิดเว็บเพื่อรับชำระไม่ได้ · ใบรับเงิน/ใบเสร็จที่เคยเปิดไว้พิมพ์ซ้ำได้</small><br><br><a class="btn" href="offline.html">🧾 ใบเสร็จในเครื่อง</a><button type="button" class="btn" id="retry">↻ ลองใหม่</button>');
       document.getElementById('retry').onclick = function () { location.reload(); };
     }
     window.addEventListener('online', function () { ob.hidden = true; if (!up) location.reload(); });

@@ -1,4 +1,4 @@
-/* ARapart Tenant Portal — printer.js (v1.60.2)
+/* ARapart Tenant Portal — printer.js (v1.63.0)
  * พิมพ์ใบเสร็จตรงเข้าเครื่องพิมพ์ความร้อนพกพา (ESC/POS) จาก Chrome บน Android — ไม่ต้องลงแอปเสริม
  * การเชื่อมต่อ: บลูทูธ (Web Serial/RFCOMM · จับคู่ก่อน) · บลูทูธ BLE (Web Bluetooth) · สาย USB (WebUSB + OTG)
  * ส่งใบเสร็จเป็นรูปภาพ (GS v 0) → ภาษาไทย/พม่าไม่เพี้ยน ไม่ขึ้นกับฟอนต์ในเครื่องพิมพ์
@@ -54,7 +54,7 @@ window.RcPrinter = (function () {
         cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
         URL.revokeObjectURL(url); res(cv);
       };
-      im.onerror = function () { URL.revokeObjectURL(url); rej(new Error('อ่านรูปใบเสร็จไม่ได้')); };
+      im.onerror = function () { URL.revokeObjectURL(url); rej(new Error('อ่านรูปเอกสารไม่ได้')); };
       im.src = url;
     });
   }
@@ -227,10 +227,10 @@ window.RcPrinter = (function () {
     var n = document.createElement('div');
     n.setAttribute('role', 'status');
     n.style.cssText = 'position:fixed;z-index:99998;left:12px;right:12px;bottom:16px;padding:16px;border-radius:14px;background:#0f766e;color:#fff;font:700 18px system-ui,sans-serif;text-align:center';
-    n.textContent = '🖨 กำลังพิมพ์ใบเสร็จ…';
+    n.textContent = '🖨 กำลังพิมพ์เอกสาร…';
     document.body.appendChild(n);
     print(blob).then(function () { n.textContent = '✓ พิมพ์แล้ว'; setTimeout(function () { n.remove(); }, 2000); },
-      function () { n.remove(); dialog(blob, 'ยังพิมพ์ไม่ได้ — เปิดเครื่องพิมพ์ แล้วกด "พิมพ์ใบเสร็จ"'); });
+      function () { n.remove(); dialog(blob, 'ยังพิมพ์ไม่ได้ — เปิดเครื่องพิมพ์ แล้วกด "พิมพ์ใบนี้"'); });
   }
 
   // ---------- หน้าต่างพิมพ์ ----------
@@ -245,8 +245,8 @@ window.RcPrinter = (function () {
     if (!document.getElementById('rpCss')) { var st = document.createElement('style'); st.id = 'rpCss'; st.textContent = CSS; document.head.appendChild(st); }
     var box = document.createElement('div'), p = prefs(), url = blob ? URL.createObjectURL(blob) : '';
     box.id = 'rp';
-    box.innerHTML = '<div role="dialog" aria-modal="true">' + (blob ? '<img alt="ใบเสร็จ">' : '<b>ตั้งค่าเครื่องพิมพ์</b>') +
-      '<button type="button" class="go">' + (blob ? '🖨 พิมพ์ใบเสร็จ' : '🖨 พิมพ์ทดสอบ') + '</button><div class="msg" aria-live="polite"></div>' +
+    box.innerHTML = '<div role="dialog" aria-modal="true">' + (blob ? '<img alt="เอกสาร">' : '<b>ตั้งค่าเครื่องพิมพ์</b>') +
+      '<button type="button" class="go">' + (blob ? '🖨 พิมพ์ใบนี้' : '🖨 พิมพ์ทดสอบ') + '</button><div class="msg" aria-live="polite"></div>' +
       '<details' + (blob ? '' : ' open') + '><summary>ตั้งค่าเครื่องพิมพ์ / วิธีใช้</summary>' +
       '<select class="m" aria-label="การเชื่อมต่อ"><option value="ble">บลูทูธ BLE (ไม่ต้องจับคู่) — แนะนำ</option><option value="serial">บลูทูธ (จับคู่แล้ว)</option><option value="usb">สาย USB (OTG)</option></select>' +
       '<select class="w" aria-label="ขนาดกระดาษ"><option value="384">กระดาษ 58 มม.</option><option value="576">กระดาษ 80 มม.</option></select>' +

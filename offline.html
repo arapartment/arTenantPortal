@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#1E3A8A">
-<title>ใบเสร็จในเครื่อง · ARapart</title>
+<title>เอกสารในเครื่อง · ARapart</title>
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <style>
   :root{--bg:#F8FAFC;--card:#fff;--ink:#0F172A;--muted:#64748B;--line:#E2E8F0;--brand:#1E3A8A;--go:#2563EB;--warn-bg:#FEF9C3;--warn:#854D0E;--ok:#166534}
@@ -29,6 +29,7 @@
   #pv .row{display:flex;gap:8px}
   #pv button{flex:1;font:inherit;font-weight:700;border:0;border-radius:10px;padding:12px 6px;background:var(--line);color:var(--ink);cursor:pointer}
   #pv button.go{background:var(--go);color:#fff}
+  .it em{display:block;font-style:normal;font-size:.85em;font-weight:700}.it em.tmp{color:#b45309}.it em.rec{color:var(--go)}
   [hidden]{display:none!important}
   #printArea{display:none}
   @media print{
@@ -41,16 +42,16 @@
 </style>
 </head>
 <body>
-<header><h1>🧾 ใบเสร็จในเครื่อง</h1><button type="button" id="back">← กลับหน้าหลัก</button></header>
+<header><h1>🧾 เอกสารในเครื่อง</h1><button type="button" id="back">← กลับหน้าหลัก</button></header>
 <main>
   <div id="st"></div>
   <div id="list"></div>
-  <p class="empty" id="empty" hidden>ยังไม่มีใบเสร็จที่เก็บไว้ในเครื่องนี้<br><small>ใบเสร็จจะถูกเก็บอัตโนมัติเมื่อเปิดดูตอนมีอินเทอร์เน็ต</small></p>
+  <p class="empty" id="empty" hidden>ยังไม่มีใบรับเงิน/ใบเสร็จที่เก็บไว้ในเครื่องนี้<br><small>เอกสารจะถูกเก็บอัตโนมัติเมื่อเปิดดูตอนมีอินเทอร์เน็ต</small></p>
 </main>
-<div id="pv" hidden role="dialog" aria-modal="true"><div class="box"><div class="img"><img id="pvImg" alt="ใบเสร็จ"></div><div class="row"><button type="button" class="go" id="pvBt">🖨 เครื่องพกพา</button><button type="button" id="pvPrint">พิมพ์ระบบ</button><button type="button" id="pvSave">⬇ ดาวน์โหลด</button><button type="button" id="pvShare">↗ แชร์</button></div><button type="button" id="pvX">ปิด</button></div></div>
+<div id="pv" hidden role="dialog" aria-modal="true"><div class="box"><div class="img"><img id="pvImg" alt="เอกสาร"></div><div class="row"><button type="button" class="go" id="pvBt">🖨 เครื่องพกพา</button><button type="button" id="pvPrint">พิมพ์ระบบ</button><button type="button" id="pvSave">⬇ ดาวน์โหลด</button><button type="button" id="pvShare">↗ แชร์</button></div><button type="button" id="pvX">ปิด</button></div></div>
 <div id="printArea"></div>
 <script src="store.js?v=1.40.0"></script>
-<script src="printer.js?v=1.60.2"></script>
+<script src="printer.js?v=1.63.0"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -61,7 +62,7 @@
   function when(s) { var m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}:\d{2}))?/); return m ? Number(m[3]) + ' ' + MON[Number(m[2]) - 1] + ' ' + (Number(m[1]) + (Number(m[1]) < 2400 ? 543 : 0)) + (m[4] ? ' ' + m[4] + ' น.' : '') : String(s || ''); }
   function net() {
     var on = navigator.onLine !== false, el = $('st');
-    el.className = on ? 'on' : ''; el.textContent = on ? '🟢 มีอินเทอร์เน็ตแล้ว — กด "กลับหน้าหลัก" เพื่อใช้งานตามปกติ' : '📴 ออฟไลน์ — เปิดและพิมพ์ใบเสร็จที่บันทึกไว้ได้ · รับชำระใหม่ต้องมีอินเทอร์เน็ต';
+    el.className = on ? 'on' : ''; el.textContent = on ? '🟢 มีอินเทอร์เน็ตแล้ว — กด "กลับหน้าหลัก" เพื่อใช้งานตามปกติ' : '📴 ออฟไลน์ — เปิดและพิมพ์เอกสารที่บันทึกไว้ได้ · รับชำระใหม่ต้องมีอินเทอร์เน็ต';
   }
   window.addEventListener('online', net); window.addEventListener('offline', net); net();
   $('back').onclick = function () { location.href = './'; };
@@ -69,7 +70,8 @@
   function render() {
     $('empty').hidden = items.length > 0;
     $('list').innerHTML = items.map(function (x, i) {
-      return '<button type="button" class="it" data-i="' + i + '"><b>ห้อง ' + esc(x.room) + ' · ฿' + baht(x.net) + '</b><small>' + esc(x.no) + ' · ' + esc(x.month) + ' · ' + esc(when(x.at)) + '</small></button>';
+      var tmp = /^TMP-/.test(x.no), done = tmp && items.some(function (y) { return /^REC-/.test(y.no) && y.room === x.room && y.month === x.month; });
+      return '<button type="button" class="it" data-i="' + i + '"><em class="' + (tmp ? 'tmp' : 'rec') + '">' + (tmp ? '🕒 ใบรับเงินชั่วคราว' + (done ? ' · มีใบเสร็จแล้ว' : '') : '✓ ใบเสร็จรับเงิน (อย่างย่อ)') + '</em><b>ห้อง ' + esc(x.room) + ' · ฿' + baht(x.net) + '</b><small>' + esc(x.no) + ' · ' + esc(x.month) + ' · ' + esc(when(x.at)) + '</small></button>';
     }).join('');
   }
   RcStore.all().then(function (a) { items = a; render(); }).catch(function () { items = []; render(); });

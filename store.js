@@ -31,7 +31,7 @@ window.RcStore = (function () {
   }
   function put(d) {
     var b = d && d.blob, no = String(d && d.no || '');
-    if (!(b instanceof Blob) || b.type !== 'image/png' || b.size > 2097152 || !/^REC-[\w-]{1,40}$/.test(no)) return Promise.resolve(false);
+    if (!(b instanceof Blob) || b.type !== 'image/png' || b.size > 2097152 || !/^(REC|TMP)-[\w-]{1,40}$/.test(no)) return Promise.resolve(false);
     var rec = { no: no, room: String(d.room || '').slice(0, 10), month: String(d.month || '').slice(0, 30), tenant: String(d.tenant || '').slice(0, 60), net: Number(d.net) || 0, at: String(d.at || '').slice(0, 25), saved: Date.now(), blob: b };
     return tx('readwrite', function (st) { st.put(rec); }).then(prune).then(function () { return true; });
   }
