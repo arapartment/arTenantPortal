@@ -1,0 +1,194 @@
+/* ARapart Tenant Portal — printer.js (v1.55.1)
+ * พิมพ์ใบเสร็จตรงเข้าเครื่องพิมพ์ความร้อนพกพา (ESC/POS) จาก Chrome บน Android — ไม่ต้องลงแอปเสริม
+ * การเชื่อมต่อ: บลูทูธ (Web Serial/RFCOMM · จับคู่ก่อน) · บลูทูธ BLE (Web Bluetooth) · สาย USB (WebUSB + OTG)
+ * ส่งใบเสร็จเป็นรูปภาพ (GS v 0) → ภาษาไทย/พม่าไม่เพี้ยน ไม่ขึ้นกับฟอนต์ในเครื่องพิมพ์
+ */
+window.RcPrinter = (function () {
+  var KEY = 'arapart_printer';
+  var BLE_SERVICES = [0x18f0, 0xff00, 0xffe0, 0xfee7, 0xff80,
+    'e7810a71-73ae-499d-8c15-faa9aef0c3f2', '49535343-fe7d-4ae5-8fa9-9fafd205e455'];
+  var port = null, bleDev = null, usbDev = null;
+
+  function has(m) { return m === 'serial' ? !!navigator.serial : m === 'ble' ? !!navigator.bluetooth : m === 'usb' && !!navigator.usb; }
+  function prefs() {
+    var p = {};
+    try { p = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
+    if (!has(p.mode)) p.mode = has('serial') ? 'serial' : 'ble';
+    if (p.width !== 384 && p.width !== 576) p.width = 384;
+    return p;
+  }
+  function save(p) { try { localStorage.setItem(KEY, JSON.stringify(p)); } catch (e) {} }
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+  // ---------- รูป → คำสั่ง ESC/POS ----------
+  function toBytes(cv) {
+    var w = cv.width, h = cv.height, bw = w / 8;
+    var px = cv.getContext('2d').getImageData(0, 0, w, h).data;
+    var out = [new Uint8Array([0x1b, 0x40])];
+    for (var y0 = 0; y0 < h; y0 += 128) {          // ส่งเป็นแถบ ๆ กันบัฟเฟอร์เครื่องพิมพ์ล้น
+      var n = Math.min(128, h - y0), band = new Uint8Array(8 + bw * n);
+      band.set([0x1d, 0x76, 0x30, 0, bw & 255, bw >> 8, n & 255, n >> 8]);
+      for (var y = 0; y < n; y++) for (var x = 0; x < w; x++) {
+        var i = ((y0 + y) * w + x) * 4;
+        if (px[i] * 0.3 + px[i + 1] * 0.59 + px[i + 2] * 0.11 < 160) band[8 + y * bw + (x >> 3)] |= 0x80 >> (x & 7);
+      }
+      out.push(band);
+    }
+    out.push(new Uint8Array([0x1b, 0x64, 4]));      // ดันกระดาษให้พ้นคมฉีก
+    var len = out.reduce(function (s, a) { return s + a.length; }, 0), all = new Uint8Array(len), o = 0;
+    out.forEach(function (a) { all.set(a, o); o += a.length; });
+    return all;
+  }
+  function canvas(w, h) {
+    var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    var c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, w, h); c.fillStyle = '#000';
+    return cv;
+  }
+  function fromBlob(blob, width) {
+    return new Promise(function (res, rej) {
+      var url = URL.createObjectURL(blob), im = new Image();
+      im.onload = function () {
+        var cv = canvas(width, Math.round(im.height * width / im.width));
+        cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+        URL.revokeObjectURL(url); res(cv);
+      };
+      im.onerror = function () { URL.revokeObjectURL(url); rej(new Error('อ่านรูปใบเสร็จไม่ได้')); };
+      im.src = url;
+    });
+  }
+  function testPage(width) {
+    var cv = canvas(width, 220), c = cv.getContext('2d');
+    c.textAlign = 'center'; c.font = '700 32px sans-serif';
+    c.fillText('ทดสอบพิมพ์ ARapart', width / 2, 50);
+    c.font = '24px sans-serif';
+    c.fillText('ขนาดกระดาษ ' + (width === 576 ? '80' : '58') + ' มม.', width / 2, 95);
+    c.fillText('ต้องเห็นกรอบครบทั้งซ้ายและขวา', width / 2, 135);
+    c.lineWidth = 4; c.strokeRect(2, 2, width - 4, 216);
+    return cv;
+  }
+
+  // ---------- การเชื่อมต่อ (คืนฟังก์ชันส่งข้อมูล) — เลือกเครื่องครั้งแรกครั้งเดียว ----------
+  function serial() {
+    return (port ? Promise.resolve(port) : navigator.serial.getPorts().then(function (a) {
+      return a.length === 1 ? a[0] : navigator.serial.requestPort();
+    })).then(function (p) {
+      port = p;
+      return p.open({ baudRate: 115200 }).then(function () {
+        return function (data) {
+          var wr = p.writable.getWriter(), i = 0;
+          function next() {
+            if (i >= data.length) return Promise.resolve();
+            var part = data.subarray(i, i += 1024);
+            return wr.write(part).then(next);
+          }
+          // รอให้ข้อมูลออกจากมือถือครบก่อนปิดพอร์ต
+          return next().then(function () { return wait(800 + data.length / 20); })
+            .then(function () { return wr.close(); }).then(function () { return p.close(); })
+            .catch(function (e) { try { wr.releaseLock(); } catch (x) {} return p.close().catch(function () {}).then(function () { throw e; }); });
+        };
+      });
+    });
+  }
+  function ble() {
+    return (bleDev ? Promise.resolve(bleDev) : navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: BLE_SERVICES }))
+      .then(function (d) { bleDev = d; return d.gatt.connect(); })
+      .then(function (g) { return g.getPrimaryServices(); })
+      .then(function (list) { return Promise.all(list.map(function (s) { return s.getCharacteristics(); })); })
+      .then(function (groups) {
+        var all = [].concat.apply([], groups);
+        var ch = all.filter(function (c) { return c.properties.write; })[0] ||
+                 all.filter(function (c) { return c.properties.writeWithoutResponse; })[0];
+        if (!ch) throw new Error('เครื่องนี้ไม่รับข้อมูลทาง BLE — เปลี่ยนเป็น "บลูทูธ (จับคู่แล้ว)"');
+        return function (data) {
+          var i = 0, ack = ch.properties.write;
+          function next() {
+            if (i >= data.length) return wait(500).then(function () { bleDev.gatt.disconnect(); });
+            var part = data.slice(i, i += 100);
+            return ack ? ch.writeValueWithResponse(part).then(next)
+                       : ch.writeValueWithoutResponse(part).then(function () { return wait(20); }).then(next);
+          }
+          return next();
+        };
+      });
+  }
+  function usb() {
+    return (usbDev ? Promise.resolve(usbDev) : navigator.usb.getDevices().then(function (a) {
+      return a[0] || navigator.usb.requestDevice({ filters: [{ classCode: 7 }] });
+    })).then(function (d) {
+      usbDev = d;
+      return d.open().then(function () { return d.configuration ? null : d.selectConfiguration(1); }).then(function () {
+        var intf, ep;
+        d.configuration.interfaces.forEach(function (f) {
+          f.alternate.endpoints.forEach(function (e) {
+            if (!ep && f.alternate.interfaceClass === 7 && e.direction === 'out') { intf = f.interfaceNumber; ep = e.endpointNumber; }
+          });
+        });
+        if (ep === undefined) throw new Error('ไม่พบช่องพิมพ์ทาง USB');
+        return d.claimInterface(intf).then(function () {
+          return function (data) { return d.transferOut(ep, data).then(function () { return d.close(); }); };
+        });
+      });
+    });
+  }
+
+  var busy = false;
+  function print(source) {            // source = Blob รูปใบเสร็จ · null = หน้าทดสอบ
+    var p = prefs();
+    if (!has(p.mode)) return Promise.reject(new Error('เบราว์เซอร์นี้พิมพ์ตรงไม่ได้ — เปิดด้วย Chrome บน Android (เวอร์ชันล่าสุด)'));
+    if (busy) return Promise.reject(new Error('กำลังพิมพ์อยู่'));
+    busy = true;
+    var send;
+    return (p.mode === 'serial' ? serial() : p.mode === 'ble' ? ble() : usb())
+      .then(function (s) { send = s; return source ? fromBlob(source, p.width) : testPage(p.width); })
+      .then(function (cv) { return send(toBytes(cv)); })
+      .then(function () { busy = false; }, function (e) { busy = false; port = bleDev = usbDev = null; throw e; });
+  }
+  function forget() {                 // เปลี่ยนเครื่องพิมพ์
+    var jobs = [];
+    if (navigator.serial) jobs.push(navigator.serial.getPorts().then(function (a) { return Promise.all(a.map(function (x) { return x.forget ? x.forget() : null; })); }));
+    if (navigator.usb) jobs.push(navigator.usb.getDevices().then(function (a) { return Promise.all(a.map(function (x) { return x.forget ? x.forget() : null; })); }));
+    port = bleDev = usbDev = null;
+    return Promise.all(jobs).catch(function () {});
+  }
+
+  // ---------- หน้าต่างพิมพ์ ----------
+  var CSS = '#rp{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:12px}' +
+    '#rp>div{background:#fff;color:#111;border-radius:14px;padding:14px;width:100%;max-width:360px;max-height:100%;overflow:auto;font:15px/1.5 system-ui,sans-serif}' +
+    '#rp img{display:block;max-width:100%;max-height:34vh;margin:0 auto 10px;border:1px solid #ddd}' +
+    '#rp button,#rp select{box-sizing:border-box;width:100%;font:inherit;padding:11px;margin-top:8px;border:1px solid #bbb;border-radius:10px;background:#fff;color:#111}' +
+    '#rp .go{background:#0f766e;border-color:#0f766e;color:#fff;font-weight:700;font-size:18px}' +
+    '#rp .msg{min-height:1.5em;margin-top:8px;text-align:center}#rp details{margin-top:8px;font-size:13px}';
+  function dialog(blob) {
+    var old = document.getElementById('rp'); if (old) old.remove();
+    if (!document.getElementById('rpCss')) { var st = document.createElement('style'); st.id = 'rpCss'; st.textContent = CSS; document.head.appendChild(st); }
+    var box = document.createElement('div'), p = prefs(), url = blob ? URL.createObjectURL(blob) : '';
+    box.id = 'rp';
+    box.innerHTML = '<div role="dialog" aria-modal="true">' + (blob ? '<img alt="ใบเสร็จ">' : '<b>ตั้งค่าเครื่องพิมพ์</b>') +
+      '<button type="button" class="go">' + (blob ? '🖨 พิมพ์ใบเสร็จ' : '🖨 พิมพ์ทดสอบ') + '</button><div class="msg" aria-live="polite"></div>' +
+      '<details' + (blob ? '' : ' open') + '><summary>ตั้งค่าเครื่องพิมพ์ / วิธีใช้</summary>' +
+      '<select class="m" aria-label="การเชื่อมต่อ"><option value="serial">บลูทูธ (จับคู่แล้ว) — แนะนำ</option><option value="ble">บลูทูธ BLE</option><option value="usb">สาย USB (OTG)</option></select>' +
+      '<select class="w" aria-label="ขนาดกระดาษ"><option value="384">กระดาษ 58 มม.</option><option value="576">กระดาษ 80 มม.</option></select>' +
+      '<button type="button" class="t">พิมพ์ทดสอบ</button><button type="button" class="f">เปลี่ยนเครื่องพิมพ์</button>' +
+      '<p>ครั้งแรก: 1) เปิดเครื่องพิมพ์ 2) ตั้งค่า Android → บลูทูธ → จับคู่เครื่องพิมพ์ (ถ้าถามรหัส ลอง 0000 หรือ 1234) 3) กลับมากดพิมพ์แล้วเลือกเครื่อง</p></details>' +
+      '<button type="button" class="x">ปิด</button></div>';
+    var q = function (s) { return box.querySelector(s); }, msg = q('.msg');
+    if (blob) q('img').src = url;
+    q('.m').value = p.mode; q('.w').value = String(p.width);
+    q('.m').onchange = q('.w').onchange = function () { save({ mode: q('.m').value, width: Number(q('.w').value) }); port = bleDev = usbDev = null; };
+    function run(src) {
+      var bs = box.querySelectorAll('.go,.t');
+      bs.forEach(function (b) { b.disabled = true; }); msg.textContent = 'กำลังพิมพ์…';
+      print(src).then(function () { msg.textContent = '✓ ส่งไปเครื่องพิมพ์แล้ว'; }, function (e) {
+        msg.textContent = e && e.name === 'NotFoundError' ? 'ยังไม่ได้เลือกเครื่องพิมพ์' :
+          e && (e.name === 'NetworkError' || e.name === 'InvalidStateError') ? 'ต่อเครื่องพิมพ์ไม่ได้ — ตรวจว่าเปิดเครื่องอยู่และอยู่ใกล้ แล้วกดอีกครั้ง' :
+          (e && e.message) || 'พิมพ์ไม่สำเร็จ';
+      }).then(function () { bs.forEach(function (b) { b.disabled = false; }); });
+    }
+    q('.go').onclick = function () { run(blob); };
+    q('.t').onclick = function () { run(null); };
+    q('.f').onclick = function () { forget().then(function () { msg.textContent = 'ล้างแล้ว — กดพิมพ์เพื่อเลือกเครื่องใหม่'; }); };
+    q('.x').onclick = function () { if (url) URL.revokeObjectURL(url); box.remove(); };
+    document.body.appendChild(box);
+  }
+  return { dialog: dialog, print: print, toBytes: toBytes };
+})();

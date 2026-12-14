@@ -47,9 +47,10 @@
   <div id="list"></div>
   <p class="empty" id="empty" hidden>ยังไม่มีใบเสร็จที่เก็บไว้ในเครื่องนี้<br><small>ใบเสร็จจะถูกเก็บอัตโนมัติเมื่อเปิดดูตอนมีอินเทอร์เน็ต</small></p>
 </main>
-<div id="pv" hidden role="dialog" aria-modal="true"><div class="box"><div class="img"><img id="pvImg" alt="ใบเสร็จ"></div><div class="row"><button type="button" class="go" id="pvPrint">🖨 พิมพ์</button><button type="button" id="pvSave">⬇ ดาวน์โหลด</button><button type="button" id="pvShare">↗ แชร์</button></div><button type="button" id="pvX">ปิด</button></div></div>
+<div id="pv" hidden role="dialog" aria-modal="true"><div class="box"><div class="img"><img id="pvImg" alt="ใบเสร็จ"></div><div class="row"><button type="button" class="go" id="pvBt">🖨 เครื่องพกพา</button><button type="button" id="pvPrint">พิมพ์ระบบ</button><button type="button" id="pvSave">⬇ ดาวน์โหลด</button><button type="button" id="pvShare">↗ แชร์</button></div><button type="button" id="pvX">ปิด</button></div></div>
 <div id="printArea"></div>
 <script src="store.js?v=1.40.0"></script>
+<script src="printer.js?v=1.55.1"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -82,6 +83,7 @@
   $('pvX').onclick = closePv;
   $('pv').onclick = function (e) { if (e.target === this) closePv(); };
 
+  $('pvBt').onclick = function () { if (cur) RcPrinter.dialog(cur.blob); };
   $('pvPrint').onclick = function () {
     if (!cur) return;
     var pa = $('printArea'), im = new Image(), url = URL.createObjectURL(cur.blob);
