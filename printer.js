@@ -1,4 +1,4 @@
-/* ARapart Tenant Portal — printer.js (v1.57.0)
+/* ARapart Tenant Portal — printer.js (v1.60.0)
  * พิมพ์ใบเสร็จตรงเข้าเครื่องพิมพ์ความร้อนพกพา (ESC/POS) จาก Chrome บน Android — ไม่ต้องลงแอปเสริม
  * การเชื่อมต่อ: บลูทูธ (Web Serial/RFCOMM · จับคู่ก่อน) · บลูทูธ BLE (Web Bluetooth) · สาย USB (WebUSB + OTG)
  * ส่งใบเสร็จเป็นรูปภาพ (GS v 0) → ภาษาไทย/พม่าไม่เพี้ยน ไม่ขึ้นกับฟอนต์ในเครื่องพิมพ์
@@ -100,7 +100,7 @@ window.RcPrinter = (function () {
       return navigator.bluetooth.requestDevice(name ? { filters: [{ name: name }], optionalServices: BLE_SERVICES } : { acceptAllDevices: true, optionalServices: BLE_SERVICES });
     };
     var p = name && navigator.bluetooth.getDevices ? navigator.bluetooth.getDevices().then(function (a) { return a.filter(function (d) { return d.name === name; })[0] || ask(); }) : ask();
-    picking = p.then(function (d) { picking = null; bleDev = d; return d; }, function (e) { picking = null; throw e; });
+    picking = p.then(function (d) { picking = null; bleDev = d; tell(); return d; }, function (e) { picking = null; throw e; });
     return picking;
   }
   function limit(p, ms) {
@@ -169,13 +169,58 @@ window.RcPrinter = (function () {
     var jobs = [];
     if (navigator.serial) jobs.push(navigator.serial.getPorts().then(function (a) { return Promise.all(a.map(function (x) { return x.forget ? x.forget() : null; })); }));
     if (navigator.usb) jobs.push(navigator.usb.getDevices().then(function (a) { return Promise.all(a.map(function (x) { return x.forget ? x.forget() : null; })); }));
-    port = bleDev = usbDev = null;
+    port = bleDev = usbDev = null; tell();
     return Promise.all(jobs).catch(function () {});
   }
 
-  function prepare() { if (prefs().mode === 'ble' && has('ble')) pickBle().catch(function () {}); }
+  // ---------- [v1.60.0] ต่อเครื่องพิมพ์ทีละขั้น · ข้อความอยู่ล่างจอ (หน้าต่างเลือกเครื่องของ Chrome บังด้านบน) ----------
+  var stateFn = null, skipped = false, wz = null;
+  function state() { return prefs().mode !== 'ble' ? 'na' : !has('ble') ? 'na' : bleDev ? 'ready' : 'off'; }
+  function tell() { if (stateFn) stateFn(state()); }
+  function onState(fn) { stateFn = fn; }
+  function wizard(picked, blob) {          // picked = กำลังเปิดรายการเครื่องอยู่แล้ว (จากปุ่มพิมพ์ด่วน)
+    if (wz) { if (blob) wz.blob = blob; return; }
+    var el = document.createElement('div'), name = prefs().name || 'เครื่องพิมพ์';
+    el.setAttribute('role', 'dialog');
+    el.style.cssText = 'position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.75);display:flex;align-items:flex-end;font:18px/1.45 system-ui,sans-serif';
+    el.innerHTML = '<div style="width:100%;box-sizing:border-box;background:#fff;color:#111;border-radius:20px 20px 0 0;padding:16px 16px calc(14px + env(safe-area-inset-bottom,0px));text-align:center">' +
+      '<div class="s" style="font-size:14px;color:#666"></div><div class="h" style="font-size:23px;font-weight:800;margin:4px 0" aria-live="polite"></div><div class="d"></div>' +
+      '<button type="button" class="go" style="width:100%;min-height:76px;margin-top:12px;border:0;border-radius:14px;background:#0f766e;color:#fff;font:800 21px system-ui,sans-serif"></button>' +
+      '<button type="button" class="x" style="margin-top:8px;min-height:44px;border:0;background:none;color:#666;font:16px system-ui,sans-serif;text-decoration:underline">ข้ามไปก่อน</button></div>';
+    var q = function (s) { return el.querySelector(s); };
+    function step(n, h, d, btn) { q('.s').textContent = 'ขั้นที่ ' + n + ' จาก 3'; q('.h').textContent = h; q('.d').textContent = d; q('.go').hidden = !btn; q('.go').textContent = btn || ''; }
+    function close() { el.remove(); wz = null; }
+    function connect() {
+      step(2, '☝️ แตะชื่อ ' + name, 'ในกรอบด้านบน แล้วกดปุ่ม "จับคู่"', '');
+      pickBle().then(function (d) { return limit(d.gatt.connect(), 15000).then(function () { d.gatt.disconnect(); }); }).then(function () {
+        step(3, '✅ พร้อมพิมพ์แล้ว', '', ''); q('.x').hidden = true; tell();
+        var b = wz && wz.blob;
+        setTimeout(function () { close(); if (b) auto(b); }, 1200);
+      }, function () {
+        bleDev = null; tell();
+        step(1, 'ยังต่อไม่ได้', 'เปิดเครื่องพิมพ์ให้ไฟติด แล้ววางไว้ใกล้มือถือ', '🔁 ลองอีกครั้ง');
+      });
+    }
+    q('.go').onclick = connect;
+    q('.x').onclick = function () { var b = wz && wz.blob; skipped = true; close(); if (b) dialog(b); };
+    wz = { el: el, blob: blob || null };
+    document.body.appendChild(el);
+    if (picked) connect(); else step(1, '🖨 เปิดเครื่องพิมพ์', 'กดปุ่ม ⏻ ที่เครื่องพิมพ์ และเปิดบลูทูธมือถือ', '👉 เปิดแล้ว แตะตรงนี้');
+  }
+  function check() {                       // เข้าหน้าผู้ดูแล: ยังไม่ได้ต่อ → ขึ้นขั้นตอนให้เอง
+    if (state() !== 'off') { tell(); return; }
+    var name = prefs().name;
+    var known = navigator.bluetooth.getDevices ? navigator.bluetooth.getDevices().catch(function () { return []; }) : Promise.resolve([]);
+    known.then(function (a) {
+      var d = a.filter(function (x) { return x.name === name; })[0]; if (d) bleDev = d;
+      tell(); if (!bleDev && !skipped) wizard();
+    });
+  }
+  function prepare() { if (prefs().mode === 'ble' && has('ble') && !bleDev) wizard(true); }
   // พิมพ์ด่วน: ไม่ต้องกดซ้ำ · ถ้าไม่สำเร็จจึงเปิดหน้าต่างพิมพ์
   function auto(blob) {
+    if (wz) { wz.blob = blob; return; }                               // กำลังจับคู่อยู่ → พิมพ์ให้เองเมื่อเสร็จ
+    if (state() === 'off' && !picking) { wizard(false, blob); return; }
     var n = document.createElement('div');
     n.setAttribute('role', 'status');
     n.style.cssText = 'position:fixed;z-index:99998;left:12px;right:12px;bottom:16px;padding:16px;border-radius:14px;background:#0f766e;color:#fff;font:700 18px system-ui,sans-serif;text-align:center';
@@ -241,5 +286,5 @@ window.RcPrinter = (function () {
     q('.x').onclick = function () { if (url) URL.revokeObjectURL(url); box.remove(); };
     document.body.appendChild(box);
   }
-  return { dialog: dialog, print: print, prepare: prepare, auto: auto, toBytes: toBytes };
+  return { dialog: dialog, print: print, prepare: prepare, auto: auto, wizard: wizard, check: check, onState: onState, toBytes: toBytes };
 })();
