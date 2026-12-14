@@ -1,4 +1,4 @@
-/* ARapart Tenant Portal — printer.js (v1.60.0)
+/* ARapart Tenant Portal — printer.js (v1.60.2)
  * พิมพ์ใบเสร็จตรงเข้าเครื่องพิมพ์ความร้อนพกพา (ESC/POS) จาก Chrome บน Android — ไม่ต้องลงแอปเสริม
  * การเชื่อมต่อ: บลูทูธ (Web Serial/RFCOMM · จับคู่ก่อน) · บลูทูธ BLE (Web Bluetooth) · สาย USB (WebUSB + OTG)
  * ส่งใบเสร็จเป็นรูปภาพ (GS v 0) → ภาษาไทย/พม่าไม่เพี้ยน ไม่ขึ้นกับฟอนต์ในเครื่องพิมพ์
@@ -174,7 +174,10 @@ window.RcPrinter = (function () {
   }
 
   // ---------- [v1.60.0] ต่อเครื่องพิมพ์ทีละขั้น · ข้อความอยู่ล่างจอ (หน้าต่างเลือกเครื่องของ Chrome บังด้านบน) ----------
-  var stateFn = null, skipped = false, wz = null;
+  var stateFn = null, skipped = false, wz = null, uiFn = null;
+  // [v1.60.2] แจ้งเว็บด้านใน (iframe) ว่าหน้าต่างของหน้าครอบเปิด/ปิดอยู่ — โฟกัสย้ายมาหน้านี้ ระบบกันแคปของเว็บจะได้ไม่ซ่อนจอเป็นสีเข้มค้าง
+  function onUi(fn) { uiFn = fn; }
+  function ui(open) { if (uiFn) { try { uiFn(open); } catch (e) {} } }
   function state() { return prefs().mode !== 'ble' ? 'na' : !has('ble') ? 'na' : bleDev ? 'ready' : 'off'; }
   function tell() { if (stateFn) stateFn(state()); }
   function onState(fn) { stateFn = fn; }
@@ -189,7 +192,7 @@ window.RcPrinter = (function () {
       '<button type="button" class="x" style="margin-top:8px;min-height:44px;border:0;background:none;color:#666;font:16px system-ui,sans-serif;text-decoration:underline">ข้ามไปก่อน</button></div>';
     var q = function (s) { return el.querySelector(s); };
     function step(n, h, d, btn) { q('.s').textContent = 'ขั้นที่ ' + n + ' จาก 3'; q('.h').textContent = h; q('.d').textContent = d; q('.go').hidden = !btn; q('.go').textContent = btn || ''; }
-    function close() { el.remove(); wz = null; }
+    function close() { el.remove(); wz = null; ui(false); }
     function connect() {
       step(2, '☝️ แตะชื่อ ' + name, 'ในกรอบด้านบน แล้วกดปุ่ม "จับคู่"', '');
       pickBle().then(function (d) { return limit(d.gatt.connect(), 15000).then(function () { d.gatt.disconnect(); }); }).then(function () {
@@ -204,7 +207,7 @@ window.RcPrinter = (function () {
     q('.go').onclick = connect;
     q('.x').onclick = function () { var b = wz && wz.blob; skipped = true; close(); if (b) dialog(b); };
     wz = { el: el, blob: blob || null };
-    document.body.appendChild(el);
+    document.body.appendChild(el); ui(true);
     if (picked) connect(); else step(1, '🖨 เปิดเครื่องพิมพ์', 'กดปุ่ม ⏻ ที่เครื่องพิมพ์ และเปิดบลูทูธมือถือ', '👉 เปิดแล้ว แตะตรงนี้');
   }
   function check() {                       // เข้าหน้าผู้ดูแล: ยังไม่ได้ต่อ → ขึ้นขั้นตอนให้เอง
@@ -283,8 +286,8 @@ window.RcPrinter = (function () {
     q('.go').onclick = function () { run(blob); };
     q('.t').onclick = function () { run(null); };
     q('.f').onclick = function () { forget().then(function () { msg.textContent = 'ล้างแล้ว — กดพิมพ์เพื่อเลือกเครื่องใหม่'; }); };
-    q('.x').onclick = function () { if (url) URL.revokeObjectURL(url); box.remove(); };
-    document.body.appendChild(box);
+    q('.x').onclick = function () { if (url) URL.revokeObjectURL(url); box.remove(); ui(false); };
+    document.body.appendChild(box); ui(true);
   }
-  return { dialog: dialog, print: print, prepare: prepare, auto: auto, wizard: wizard, check: check, onState: onState, toBytes: toBytes };
+  return { dialog: dialog, print: print, prepare: prepare, auto: auto, wizard: wizard, check: check, onState: onState, onUi: onUi, toBytes: toBytes };
 })();

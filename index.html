@@ -66,7 +66,7 @@
 <iframe id="f" title="ARapart Tenant Portal" referrerpolicy="no-referrer" hidden></iframe>
 <script src="config.js?v=1.36.0"></script>
 <script src="store.js?v=1.40.0"></script>
-<script src="printer.js?v=1.60.0"></script>
+<script src="printer.js?v=1.60.2"></script>
 <script>
 /* [v1.25.0] ติดตั้งทางลัดลงมือถือ (PWA)
  * - Android/Chrome/Edge: จับ beforeinstallprompt → แถบเชิญบนสุด + ปุ่ม "ติดตั้ง" เปิดหน้าต่างติดตั้งของระบบ
@@ -168,6 +168,9 @@ var PWA = (function () {
   window.addEventListener('message', function (m) {
     if (!/^https:\/\/([\w-]+\.)*(googleusercontent\.com|google\.com)$/.test(m.origin || '')) return;
     var d = m.data; if (!d) return;
+    if (typeof d.type === 'string' && d.type.indexOf('arapart-bt-') === 0) {   // [v1.60.2] หน้าต่างเครื่องพิมพ์เปิด/ปิด → บอกเว็บด้านใน (กันจอเป็นสีเข้มค้างหลังกด "ข้ามไปก่อน")
+      RcPrinter.onUi(function (open) { try { m.source.postMessage({ type: 'arapart-bt-ui', open: open === true }, m.origin); } catch (e) {} });
+    }
     if (d.type === 'arapart-name' && d.name) { var n = String(d.name).slice(0, 60); set('arapart_name', n); $('ibN').textContent = n; return; }
     if (d.type === 'arapart-share') { showShare(d, m); return; }
     if (d.type === 'arapart-bt-check' || d.type === 'arapart-bt-pair') {   // [v1.60.0] สถานะ/ต่อเครื่องพิมพ์ทีละขั้น
@@ -189,7 +192,7 @@ var PWA = (function () {
     if (d.type !== 'arapart-install') return;
     install(d.lang === 'en' || d.lang === 'my' || d.lang === 'th' ? d.lang : lang);
   });
-  if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js?v=1.60.0').catch(function () {}); });
+  if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js?v=1.60.2').catch(function () {}); });
   return { ready: function () { loaded = true; refresh(); } };
 })();
 </script>
