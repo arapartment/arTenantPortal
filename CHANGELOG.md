@@ -1,5 +1,11 @@
 # CHANGELOG — ARapart Tenant Portal
 
+## v1.76.1 (2026-12-15) — ระยะห่างช่องติ๊กจดจำอุปกรณ์
+| ไฟล์ | สิ่งที่ทำ |
+|---|---|
+| `apps-script/Style.html` | เว้นช่องติ๊ก "จดจำอุปกรณ์" จากช่องกรอกด้านบน (หน้าเข้าสู่ระบบ) |
+| `VERSION` `apps-script/Code.gs` `README.md` `CHANGELOG.md` `docs/sw.js` `docs/index.html` `docs/offline.html` `docs/printer.html` | เลขเวอร์ชัน |
+
 ## v1.76.0 (2026-12-15) — เฟส 5: แสดงรายการในบิล
 | ไฟล์ | สิ่งที่ทำ |
 |---|---|
