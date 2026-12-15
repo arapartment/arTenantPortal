@@ -3,7 +3,7 @@
  * [v1.40.0] แคช offline.html + store.js ไว้ด้วย → เน็ตหลุดก็เปิดหน้า "ใบเสร็จในเครื่อง" แล้วพิมพ์ใบเสร็จที่เก็บไว้ได้
  * ไม่แตะคำขอไปยัง Apps Script / LINE / Google เลย (เฉพาะไฟล์ของ origin นี้) และไม่แคช config.js (เก็บ APP_URL)
  */
-const V = 'arapart-shell-1.65.0';
+const V = 'arapart-shell-1.71.0';
 const SHELL = ['index.html', 'offline.html', 'store.js', 'printer.js', 'printer.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'favicon-32.png'];
 
 self.addEventListener('install', e => {

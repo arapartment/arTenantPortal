@@ -45,7 +45,7 @@
   #hw ol{margin:0 0 16px;padding-left:22px}#hw li{margin:6px 0}
   #hw p{margin:0 0 14px}
   #hwOk{display:block;width:100%;font:inherit;font-weight:700;background:#2563EB;color:#fff;border:0;border-radius:9999px;padding:12px;cursor:pointer}
-  @media (prefers-color-scheme:dark){#hw .sh{background:#1E293B;color:#F1F5F9}#hw h2{color:#93B4F8}}
+  
   #sw{position:fixed;inset:0;z-index:50;background:rgba(15,23,42,.65);display:flex;align-items:center;justify-content:center;padding:20px}
   #sw>div{background:#fff;border-radius:16px;padding:14px;width:100%;max-width:340px;display:flex;flex-direction:column;gap:10px}
   #sw img{max-width:100%;max-height:60vh;object-fit:contain;border:1px solid #E2E8F0}
@@ -66,7 +66,7 @@
 <iframe id="f" title="ARapart Tenant Portal" referrerpolicy="no-referrer" hidden></iframe>
 <script src="config.js?v=1.36.0"></script>
 <script src="store.js?v=1.40.0"></script>
-<script src="printer.js?v=1.65.0"></script>
+<script src="printer.js?v=1.71.0"></script>
 <script>
 /* [v1.25.0] ติดตั้งทางลัดลงมือถือ (PWA)
  * - Android/Chrome/Edge: จับ beforeinstallprompt → แถบเชิญบนสุด + ปุ่ม "ติดตั้ง" เปิดหน้าต่างติดตั้งของระบบ
@@ -192,7 +192,7 @@ var PWA = (function () {
     if (d.type !== 'arapart-install') return;
     install(d.lang === 'en' || d.lang === 'my' || d.lang === 'th' ? d.lang : lang);
   });
-  if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js?v=1.65.0').catch(function () {}); });
+  if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js?v=1.71.0').catch(function () {}); });
   return { ready: function () { loaded = true; refresh(); } };
 })();
 </script>

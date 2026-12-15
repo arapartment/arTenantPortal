@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <style>
   :root{--bg:#F8FAFC;--card:#fff;--ink:#0F172A;--muted:#64748B;--line:#E2E8F0;--brand:#1E3A8A;--go:#2563EB;--warn-bg:#FEF9C3;--warn:#854D0E;--ok:#166534}
-  @media (prefers-color-scheme:dark){:root{--bg:#0F172A;--card:#1E293B;--ink:#F1F5F9;--muted:#94A3B8;--line:#334155;--warn-bg:#3A2F0B;--warn:#FDE68A;--ok:#86EFAC}}
+  
   *{box-sizing:border-box}
   html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Sarabun","Noto Sans Thai",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.5}
   header{position:sticky;top:0;z-index:2;background:var(--brand);color:#fff;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 12px;display:flex;align-items:center;gap:10px}
@@ -51,7 +51,7 @@
 <div id="pv" hidden role="dialog" aria-modal="true"><div class="box"><div class="img"><img id="pvImg" alt="เอกสาร"></div><div class="row"><button type="button" class="go" id="pvBt">🖨 เครื่องพกพา</button><button type="button" id="pvPrint">พิมพ์ระบบ</button><button type="button" id="pvSave">⬇ ดาวน์โหลด</button><button type="button" id="pvShare">↗ แชร์</button></div><button type="button" id="pvX">ปิด</button></div></div>
 <div id="printArea"></div>
 <script src="store.js?v=1.40.0"></script>
-<script src="printer.js?v=1.65.0"></script>
+<script src="printer.js?v=1.71.0"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };

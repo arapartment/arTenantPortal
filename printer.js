@@ -1,4 +1,4 @@
-/* ARapart Tenant Portal — printer.js (v1.65.0)
+/* ARapart Tenant Portal — printer.js (v1.67.0)
  * พิมพ์ใบเสร็จตรงเข้าเครื่องพิมพ์ความร้อนพกพา (ESC/POS) จาก Chrome บน Android — ไม่ต้องลงแอปเสริม
  * การเชื่อมต่อ: บลูทูธ (Web Serial/RFCOMM · จับคู่ก่อน) · บลูทูธ BLE (Web Bluetooth) · สาย USB (WebUSB + OTG)
  * ส่งใบเสร็จเป็นรูปภาพ (GS v 0) → ภาษาไทย/พม่าไม่เพี้ยน ไม่ขึ้นกับฟอนต์ในเครื่องพิมพ์
@@ -27,14 +27,22 @@ window.RcPrinter = (function () {
     var w = cv.width, h = cv.height, bw = w / 8;
     var px = cv.getContext('2d').getImageData(0, 0, w, h).data;
     var out = [new Uint8Array([0x1b, 0x40])];
-    for (var y0 = 0; y0 < h; y0 += 128) {          // ส่งเป็นแถบ ๆ กันบัฟเฟอร์เครื่องพิมพ์ล้น
-      var n = Math.min(128, h - y0), band = new Uint8Array(8 + bw * n);
+    // [v1.67.0] แถวว่างติดกัน ≥16 จุด ส่งเป็นคำสั่งเลื่อนกระดาษ (ESC J) แทนรูปเปล่า → ข้อมูลน้อยลงมาก
+    var rows = new Uint8Array(bw * h), ink = [];
+    for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) {
+      var i = (y * w + x) * 4;
+      if (px[i] * 0.3 + px[i + 1] * 0.59 + px[i + 2] * 0.11 < 160) { rows[y * bw + (x >> 3)] |= 0x80 >> (x & 7); ink[y] = 1; }
+    }
+    function gap(y) { var e = y; while (e < h && !ink[e]) e++; return e - y; }
+    for (var y0 = 0; y0 < h;) {
+      var g = gap(y0);
+      if (g >= 16) { var f = Math.min(g, 255); out.push(new Uint8Array([0x1b, 0x4a, f])); y0 += f; continue; }
+      var end = y0 + 1;                              // ส่งเป็นแถบ ๆ (สูงสุด 128 แถว) กันบัฟเฟอร์เครื่องพิมพ์ล้น
+      while (end < h && end - y0 < 128 && (ink[end] || gap(end) < 16)) end++;
+      var n = end - y0, band = new Uint8Array(8 + bw * n);
       band.set([0x1d, 0x76, 0x30, 0, bw & 255, bw >> 8, n & 255, n >> 8]);
-      for (var y = 0; y < n; y++) for (var x = 0; x < w; x++) {
-        var i = ((y0 + y) * w + x) * 4;
-        if (px[i] * 0.3 + px[i + 1] * 0.59 + px[i + 2] * 0.11 < 160) band[8 + y * bw + (x >> 3)] |= 0x80 >> (x & 7);
-      }
-      out.push(band);
+      band.set(rows.subarray(y0 * bw, end * bw), 8);
+      out.push(band); y0 = end;
     }
     out.push(new Uint8Array([0x1b, 0x64, 4]));      // ดันกระดาษให้พ้นคมฉีก
     var len = out.reduce(function (s, a) { return s + a.length; }, 0), all = new Uint8Array(len), o = 0;
@@ -122,11 +130,11 @@ window.RcPrinter = (function () {
                  all.filter(function (c) { return c.properties.writeWithoutResponse; })[0];
         if (!ch) throw new Error('เครื่องนี้ไม่รับข้อมูลทาง BLE — เปลี่ยนเป็น "บลูทูธ (จับคู่แล้ว)"');
         return function (data) {
-          var i = 0, ack = ch.properties.write;
+          var i = 0, ack = ch.properties.write, size = ack ? 180 : 100;   // [v1.67.0] ชิ้นใหญ่ขึ้น = รอบส่งน้อยลง
           function next() {
             if (i >= data.length) return wait(500).then(function () { bleDev.gatt.disconnect(); });
-            var part = data.slice(i, i += 100);
-            return ack ? ch.writeValueWithResponse(part).then(next)
+            var from = i, part = data.slice(i, i += size);
+            return ack ? ch.writeValueWithResponse(part).then(next, function (e) { if (from === 0 && size > 100) { size = 100; i = 0; return next(); } throw e; })
                        : ch.writeValueWithoutResponse(part).then(function () { return wait(20); }).then(next);
           }
           return next();
@@ -185,13 +193,17 @@ window.RcPrinter = (function () {
     if (wz) { if (blob) wz.blob = blob; return; }
     var el = document.createElement('div'), name = prefs().name || 'เครื่องพิมพ์';
     el.setAttribute('role', 'dialog');
-    el.style.cssText = 'position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.75);display:flex;align-items:flex-end;font:18px/1.45 system-ui,sans-serif';
-    el.innerHTML = '<div style="width:100%;box-sizing:border-box;background:#fff;color:#111;border-radius:20px 20px 0 0;padding:16px 16px calc(14px + env(safe-area-inset-bottom,0px));text-align:center">' +
+    el.style.cssText = 'position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;font:18px/1.45 system-ui,sans-serif';
+    el.innerHTML = '<div style="width:100%;max-width:420px;max-height:100%;overflow:auto;box-sizing:border-box;background:#fff;color:#111;border-radius:20px;padding:16px 16px calc(14px + env(safe-area-inset-bottom,0px));text-align:center">' +
       '<div class="s" style="font-size:14px;color:#666"></div><div class="h" style="font-size:23px;font-weight:800;margin:4px 0" aria-live="polite"></div><div class="d"></div>' +
       '<button type="button" class="go" style="width:100%;min-height:76px;margin-top:12px;border:0;border-radius:14px;background:#0f766e;color:#fff;font:800 21px system-ui,sans-serif"></button>' +
       '<button type="button" class="x" style="margin-top:8px;min-height:44px;border:0;background:none;color:#666;font:16px system-ui,sans-serif;text-decoration:underline">ข้ามไปก่อน</button></div>';
     var q = function (s) { return el.querySelector(s); };
-    function step(n, h, d, btn) { q('.s').textContent = 'ขั้นที่ ' + n + ' จาก 3'; q('.h').textContent = h; q('.d').textContent = d; q('.go').hidden = !btn; q('.go').textContent = btn || ''; }
+    function step(n, h, d, btn) {
+      var low = n === 2, box = el.firstChild;   // [v1.68.0] ขั้นที่ 2 กรอบสแกนของ Chrome กินครึ่งบน → ลงไปอยู่ล่างจอ
+      el.style.alignItems = low ? 'flex-end' : 'center'; el.style.padding = low ? '0' : '16px';
+      box.style.maxWidth = low ? 'none' : '420px'; box.style.borderRadius = low ? '20px 20px 0 0' : '20px';
+      q('.s').textContent = 'ขั้นที่ ' + n + ' จาก 3'; q('.h').textContent = h; q('.d').textContent = d; q('.d').innerHTML = q('.d').innerHTML.replace('⏻', '<svg viewBox="0 0 24 24" width="1.3em" height="1.3em" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" role="img" aria-label="เปิด/ปิด" style="vertical-align:-.3em"><path d="M12 3v9M6.6 6.8a8 8 0 1 0 10.8 0"/></svg>');   /* [v1.71.0] ฟอนต์มือถือบางรุ่นไม่มีสัญลักษณ์ปุ่มเปิด จึงวาดเอง */ q('.go').hidden = !btn; q('.go').textContent = btn || ''; }
     function close() { el.remove(); wz = null; ui(false); }
     function connect() {
       step(2, '☝️ แตะชื่อ ' + name, 'ในกรอบด้านบน แล้วกดปุ่ม "จับคู่"', '');
@@ -208,7 +220,7 @@ window.RcPrinter = (function () {
     q('.x').onclick = function () { var b = wz && wz.blob; skipped = true; close(); if (b) dialog(b); };
     wz = { el: el, blob: blob || null };
     document.body.appendChild(el); ui(true);
-    if (picked) connect(); else step(1, '🖨 เปิดเครื่องพิมพ์', 'กดปุ่ม ⏻ ที่เครื่องพิมพ์ และเปิดบลูทูธมือถือ', '👉 เปิดแล้ว แตะตรงนี้');
+    if (picked) connect(); else step(1, '🖨 เปิดเครื่องพิมพ์', 'กดปุ่มเปิด ⏻ ที่เครื่องพิมพ์ และเปิดบลูทูธมือถือ', '👉 เปิดแล้ว แตะตรงนี้');
   }
   function check() {                       // เข้าหน้าผู้ดูแล: ยังไม่ได้ต่อ → ขึ้นขั้นตอนให้เอง
     if (state() !== 'off') { tell(); return; }
