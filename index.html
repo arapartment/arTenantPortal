@@ -66,7 +66,7 @@
 <iframe id="f" title="ARapart Tenant Portal" referrerpolicy="no-referrer" hidden></iframe>
 <script src="config.js?v=1.36.0"></script>
 <script src="store.js?v=1.40.0"></script>
-<script src="printer.js?v=1.81.1"></script>
+<script src="printer.js?v=1.87.0"></script>
 <script>
 /* [v1.25.0] ติดตั้งทางลัดลงมือถือ (PWA)
  * - Android/Chrome/Edge: จับ beforeinstallprompt → แถบเชิญบนสุด + ปุ่ม "ติดตั้ง" เปิดหน้าต่างติดตั้งของระบบ
@@ -150,7 +150,7 @@ var PWA = (function () {
     var box = document.createElement('div'); box.id = 'sw';
     box.innerHTML = '<div><img alt=""><button type="button" class="go">↗ แชร์ / Share</button><button type="button" class="no">ปิด / Close</button></div>';
     box.querySelector('img').src = url;
-    function close() { URL.revokeObjectURL(url); box.remove(); }
+    function close() { URL.revokeObjectURL(url); box.remove(); try { m.source.postMessage({ type: 'arapart-share-done' }, m.origin); } catch (e) {} }   // [v1.82.0] บอกเว็บด้านในว่าแชร์จบแล้ว
     function save() { var a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
     box.querySelector('.no').onclick = close;
     box.querySelector('.go').onclick = function () {
@@ -162,7 +162,7 @@ var PWA = (function () {
     m.source.postMessage({ type: 'arapart-share-ok' }, m.origin);
   }
 
-  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); ev = e; refresh(); });
+  window.addEventListener('beforeinstallprompt', function (e) { ev = e; refresh(); });   // [v1.82.0] ไม่ preventDefault แล้ว (เดิมขึ้นคำเตือน "Banner not shown" ใน Console) · ปุ่มติดตั้งยังเรียก ev.prompt() ตามเดิม
   window.addEventListener('appinstalled', function () { set(KOK, '1'); ev = null; setBar(false); });
   // ปุ่ม "ติดตั้งลงหน้าจอหลัก" ในเว็บ (iframe ซ้อนใน Apps Script) ส่งคำขอขึ้นมา
   window.addEventListener('message', function (m) {
@@ -180,6 +180,7 @@ var PWA = (function () {
       return;
     }
     if (d.type === 'arapart-bt-prepare') { RcPrinter.prepare(); m.source.postMessage({ type: 'arapart-bt-ok' }, m.origin); return; }   // [v1.57.0]
+    if (d.type === 'arapart-bt-test') { RcPrinter.test(); m.source.postMessage({ type: 'arapart-bt-ok' }, m.origin); return; }   // [v1.84.0] ทดสอบการพิมพ์
     if (d.type === 'arapart-bt-setup') { RcPrinter.dialog(null); m.source.postMessage({ type: 'arapart-bt-ok' }, m.origin); return; }
     if (d.type === 'arapart-bt-print') {     // [v1.55.0] พิมพ์เครื่องพกพา
       if (!(d.blob instanceof Blob) || d.blob.type !== 'image/png' || d.blob.size > 5242880) return;
@@ -192,7 +193,7 @@ var PWA = (function () {
     if (d.type !== 'arapart-install') return;
     install(d.lang === 'en' || d.lang === 'my' || d.lang === 'th' ? d.lang : lang);
   });
-  if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js?v=1.81.1').catch(function () {}); });
+  if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js?v=1.87.0').catch(function () {}); });
   return { ready: function () { loaded = true; refresh(); } };
 })();
 </script>

@@ -66,6 +66,12 @@ window.RcPrinter = (function () {
       im.src = url;
     });
   }
+  function textPage(width) {          // [v1.84.0] หน้าทดสอบสั้น ๆ: ข้อความ "ทดสอบการพิมพ์"
+    var cv = canvas(width, 110), c = cv.getContext('2d');
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '700 44px sans-serif';
+    c.fillText('ทดสอบการพิมพ์', width / 2, 55);
+    return cv;
+  }
   function testPage(width) {
     var cv = canvas(width, 220), c = cv.getContext('2d');
     c.textAlign = 'center'; c.font = '700 32px sans-serif';
@@ -169,7 +175,7 @@ window.RcPrinter = (function () {
     busy = true;
     var send;
     return (p.mode === 'serial' ? serial() : p.mode === 'ble' ? ble() : usb())
-      .then(function (s) { send = s; return source ? fromBlob(source, p.width) : testPage(p.width); })
+      .then(function (s) { send = s; return source === 'text' ? textPage(p.width) : source ? fromBlob(source, p.width) : testPage(p.width); })
       .then(function (cv) { return send(toBytes(cv)); })
       .then(function () { busy = false; }, function (e) { busy = false; port = usbDev = null; throw e; });
   }
@@ -245,6 +251,18 @@ window.RcPrinter = (function () {
       function () { n.remove(); dialog(blob, 'ยังพิมพ์ไม่ได้ — เปิดเครื่องพิมพ์ แล้วกด "พิมพ์ใบนี้"'); });
   }
 
+  // [v1.84.0] ปุ่ม "ทดสอบการพิมพ์" (หน้าค้างชำระ · ต่อเครื่องแล้วเท่านั้น): พิมพ์ข้อความ "ทดสอบการพิมพ์" ออกเครื่องพิมพ์ที่ต่ออยู่
+  function test() {
+    if (state() !== 'ready') { wizard(false); return; }
+    var n = document.createElement('div');
+    n.setAttribute('role', 'status');
+    n.style.cssText = 'position:fixed;z-index:99998;left:12px;right:12px;bottom:16px;padding:16px;border-radius:14px;background:#0f766e;color:#fff;font:700 18px system-ui,sans-serif;text-align:center';
+    n.textContent = '🖨 กำลังทดสอบการพิมพ์…';
+    document.body.appendChild(n);
+    print('text').then(function () { n.textContent = '✓ ส่งไปเครื่องพิมพ์แล้ว'; setTimeout(function () { n.remove(); }, 2000); },
+      function (e) { n.style.background = '#b91c1c'; n.textContent = 'พิมพ์ไม่สำเร็จ — ' + ((e && e.message) || 'ตรวจสอบเครื่องพิมพ์'); setTimeout(function () { n.remove(); }, 3500); });
+  }
+
   // ---------- หน้าต่างพิมพ์ ----------
   var CSS = '#rp{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:12px}' +
     '#rp>div{background:#fff;color:#111;border-radius:14px;padding:14px;width:100%;max-width:360px;max-height:100%;overflow:auto;font:15px/1.5 system-ui,sans-serif}' +
@@ -301,5 +319,5 @@ window.RcPrinter = (function () {
     q('.x').onclick = function () { if (url) URL.revokeObjectURL(url); box.remove(); ui(false); };
     document.body.appendChild(box); ui(true);
   }
-  return { dialog: dialog, print: print, prepare: prepare, auto: auto, wizard: wizard, check: check, onState: onState, onUi: onUi, toBytes: toBytes };
+  return { test: test, dialog: dialog, print: print, prepare: prepare, auto: auto, wizard: wizard, check: check, onState: onState, onUi: onUi, toBytes: toBytes };
 })();
