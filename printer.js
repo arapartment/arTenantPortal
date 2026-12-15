@@ -1,4 +1,4 @@
-/* ARapart Tenant Portal — printer.js (v1.67.0)
+/* ARapart Tenant Portal — printer.js (v1.67.1)
  * พิมพ์ใบเสร็จตรงเข้าเครื่องพิมพ์ความร้อนพกพา (ESC/POS) จาก Chrome บน Android — ไม่ต้องลงแอปเสริม
  * การเชื่อมต่อ: บลูทูธ (Web Serial/RFCOMM · จับคู่ก่อน) · บลูทูธ BLE (Web Bluetooth) · สาย USB (WebUSB + OTG)
  * ส่งใบเสร็จเป็นรูปภาพ (GS v 0) → ภาษาไทย/พม่าไม่เพี้ยน ไม่ขึ้นกับฟอนต์ในเครื่องพิมพ์
@@ -33,18 +33,15 @@ window.RcPrinter = (function () {
       var i = (y * w + x) * 4;
       if (px[i] * 0.3 + px[i + 1] * 0.59 + px[i + 2] * 0.11 < 160) { rows[y * bw + (x >> 3)] |= 0x80 >> (x & 7); ink[y] = 1; }
     }
-    function gap(y) { var e = y; while (e < h && !ink[e]) e++; return e - y; }
+    // [v1.93.2] เลิกใช้คำสั่งเลื่อนกระดาษ ESC J (เครื่องพิมพ์ราคาประหยัดหลายรุ่นไม่รองรับ/ค้างรอข้อมูล: ไฟติดแต่กระดาษไม่เลื่อน)
+    //           แถวว่างส่งเป็นรูปว่างตามปกติ · แถบละไม่เกิน 64 แถว (เดิม 128) กันบัฟเฟอร์เครื่องพิมพ์ล้น · ท้ายใบเลื่อนกระดาษด้วย LF ธรรมดา
     for (var y0 = 0; y0 < h;) {
-      var g = gap(y0);
-      if (g >= 16) { var f = Math.min(g, 255); out.push(new Uint8Array([0x1b, 0x4a, f])); y0 += f; continue; }
-      var end = y0 + 1;                              // ส่งเป็นแถบ ๆ (สูงสุด 128 แถว) กันบัฟเฟอร์เครื่องพิมพ์ล้น
-      while (end < h && end - y0 < 128 && (ink[end] || gap(end) < 16)) end++;
-      var n = end - y0, band = new Uint8Array(8 + bw * n);
+      var end = Math.min(h, y0 + 64), n = end - y0, band = new Uint8Array(8 + bw * n);
       band.set([0x1d, 0x76, 0x30, 0, bw & 255, bw >> 8, n & 255, n >> 8]);
       band.set(rows.subarray(y0 * bw, end * bw), 8);
       out.push(band); y0 = end;
     }
-    out.push(new Uint8Array([0x1b, 0x64, 4]));      // ดันกระดาษให้พ้นคมฉีก
+    out.push(new Uint8Array([0x0a, 0x0a, 0x0a, 0x0a]));      // ดันกระดาษให้พ้นคมฉีก
     var len = out.reduce(function (s, a) { return s + a.length; }, 0), all = new Uint8Array(len), o = 0;
     out.forEach(function (a) { all.set(a, o); o += a.length; });
     return all;
@@ -136,12 +133,12 @@ window.RcPrinter = (function () {
                  all.filter(function (c) { return c.properties.writeWithoutResponse; })[0];
         if (!ch) throw new Error('เครื่องนี้ไม่รับข้อมูลทาง BLE — เปลี่ยนเป็น "บลูทูธ (จับคู่แล้ว)"');
         return function (data) {
-          var i = 0, ack = ch.properties.write, size = ack ? 180 : 100;   // [v1.67.0] ชิ้นใหญ่ขึ้น = รอบส่งน้อยลง
+          var i = 0, ack = ch.properties.write, size = ack ? 100 : 60;   // [v1.93.2] ชิ้นเล็กลง (BLE ที่ MTU เล็กทิ้งชิ้นใหญ่ → เครื่องรอข้อมูลที่ไม่มาถึง ไฟติดแต่ไม่เลื่อน)
           function next() {
             if (i >= data.length) return wait(500).then(function () { bleDev.gatt.disconnect(); });
             var from = i, part = data.slice(i, i += size);
             return ack ? ch.writeValueWithResponse(part).then(next, function (e) { if (from === 0 && size > 100) { size = 100; i = 0; return next(); } throw e; })
-                       : ch.writeValueWithoutResponse(part).then(function () { return wait(20); }).then(next);
+                       : ch.writeValueWithoutResponse(part).then(function () { return wait(30); }).then(next);
           }
           return next();
         };
