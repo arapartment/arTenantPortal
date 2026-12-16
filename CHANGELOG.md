@@ -1,5 +1,18 @@
 # CHANGELOG — ARapart Tenant Portal
 
+## v1.96.4 (2026-12-16) — แก้: ผู้ดูแลหอพักรับเงินบางส่วนไม่ได้
+| ไฟล์ | สิ่งที่ทำ |
+|---|---|
+| `apps-script/Code.gs` | เพิ่ม `caretakerPartIssue` ในรายการคำสั่งที่ผู้ดูแลเรียกได้ (`CARETAKER_OK`) — ตกหล่นตั้งแต่ v1.96.0 ทำให้ไม่บันทึกลงชีต |
+| `apps-script/App.html` | ถ้าถูกปฏิเสธสิทธิ์ จะขึ้นข้อความแทนการเงียบ |
+| `VERSION` `apps-script/Code.gs` `README.md` `CHANGELOG.md` `docs/sw.js` `docs/index.html` `docs/offline.html` `docs/printer.html` | เลขเวอร์ชัน/ชื่อแคช |
+
+## v1.96.3 (2026-12-16) — รับเงินบางส่วน: ไม่ค้างเงียบหลังบันทึก
+| ไฟล์ | สิ่งที่ทำ |
+|---|---|
+| `apps-script/App.html` | ถ้าแสดงผลหลังบันทึกเงินผิดพลาด จะขึ้นเลขที่ใบและข้อความ error (ยังไม่พบสาเหตุของอาการค้าง) |
+| `VERSION` `apps-script/Code.gs` `README.md` `CHANGELOG.md` `docs/sw.js` `docs/index.html` `docs/offline.html` `docs/printer.html` | เลขเวอร์ชัน/ชื่อแคช |
+
 ## v1.96.2 (2026-12-16) — แก้: ปุ่มหน้ารับเงินบางส่วนกดแล้วเงียบ
 | ไฟล์ | สิ่งที่ทำ |
 |---|---|
