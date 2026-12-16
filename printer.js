@@ -17,7 +17,7 @@ window.RcPrinter = (function () {
     if (!has(p.mode)) p.mode = has('ble') ? 'ble' : 'serial';
     if (p.width !== 384 && p.width !== 576) p.width = 384;
     if (typeof p.name !== 'string') p.name = DEF_NAME;
-    p.shift = Number(p.shift); if (!isFinite(p.shift)) p.shift = 8;      // [v1.93.4] เลื่อนภาพใบเสร็จซ้าย/ขวา (จุด · 8 จุด ≈ 1 มม.) · ค่าเริ่มต้น +8 = เลื่อนขวา 1 มม. (เครื่องพิมพ์ 58 มม. ส่วนใหญ่มีขอบซ้ายหนากว่าขวา)
+    p.shift = Number(p.shift); if (!isFinite(p.shift)) p.shift = 0;      // [v1.93.4] เลื่อนภาพใบเสร็จซ้าย/ขวา (จุด · 8 จุด ≈ 1 มม.) · [v1.95.2] ค่าเริ่มต้น 0 = ตรงกลาง (+8 เดิมทำให้ขอบซ้ายห่างกว่าขวา ~2 มม. ตามรูปที่วัดจากใบเสร็จจริง) · ปรับได้ขั้นละ 0.5 มม. ในหน้าตั้งค่า
     p.shift = Math.max(-16, Math.min(16, Math.round(p.shift)));
     return p;
   }
@@ -187,7 +187,7 @@ window.RcPrinter = (function () {
   function overlay(j) {
     var el = document.createElement('div'), last = Date.now(), pct = -1, timer;
     el.setAttribute('role', 'alertdialog');
-    el.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;box-sizing:border-box;color:#fff;text-align:center;font:700 24px/1.4 system-ui,sans-serif;touch-action:none;user-select:none';
+    el.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;box-sizing:border-box;color:#fff;text-align:center;font:700 24px/1.4 system-ui,sans-serif;touch-action:none;user-select:none';
     el.innerHTML = '<div class="pt">🖨</div>' +
       '<div style="width:80%;max-width:320px;height:10px;border-radius:5px;background:rgba(255,255,255,.25);overflow:hidden"><i class="pb" style="display:block;height:100%;width:0;background:#2dd4bf;transition:width .2s"></i></div>' +
       '<div class="pw" hidden style="font:500 16px/1.5 system-ui,sans-serif;color:#fde68a;max-width:320px"></div>' +
@@ -340,6 +340,7 @@ window.RcPrinter = (function () {
       '<details' + (blob ? '' : ' open') + '><summary>ตั้งค่าเครื่องพิมพ์ / วิธีใช้</summary>' +
       '<select class="m" aria-label="การเชื่อมต่อ"><option value="ble">บลูทูธ BLE (ไม่ต้องจับคู่) — แนะนำ</option><option value="serial">บลูทูธ (จับคู่แล้ว)</option><option value="usb">สาย USB (OTG)</option></select>' +
       '<select class="w" aria-label="ขนาดกระดาษ"><option value="384">กระดาษ 58 มม.</option><option value="576">กระดาษ 80 มม.</option></select>' +
+      '<label>ภาพใบเสร็จ: เลื่อนซ้าย/ขวา<select class="sx"><option value="-16">เลื่อนซ้าย 2 มม.</option><option value="-12">เลื่อนซ้าย 1.5 มม.</option><option value="-8">เลื่อนซ้าย 1 มม.</option><option value="-4">เลื่อนซ้าย 0.5 มม.</option><option value="0">ตรงกลาง (ค่าเริ่มต้น)</option><option value="4">เลื่อนขวา 0.5 มม.</option><option value="8">เลื่อนขวา 1 มม.</option><option value="12">เลื่อนขวา 1.5 มม.</option><option value="16">เลื่อนขวา 2 มม.</option></select></label>' +
       '<label>ชื่อเครื่องพิมพ์ (BLE)<input class="n" type="text" maxlength="40" autocomplete="off"></label>' +
       '<button type="button" class="pair">🔗 จับคู่อัตโนมัติ</button>' +
       '<button type="button" class="t">พิมพ์ทดสอบ</button><button type="button" class="f">เปลี่ยนเครื่องพิมพ์</button>' +
