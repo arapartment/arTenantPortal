@@ -88,15 +88,17 @@ window.RcPrinter = (function () {
     })).then(function (p) {
       port = p;
       return p.open({ baudRate: 115200 }).then(function () {
-        return function (data) {
+        return function (data, j) {
           var wr = p.writable.getWriter(), i = 0;
+          j.wr = wr;
           function next() {
+            step(j, i, data.length);
             if (i >= data.length) return Promise.resolve();
             var part = data.subarray(i, i += 1024);
             return wr.write(part).then(next);
           }
           // รอให้ข้อมูลออกจากมือถือครบก่อนปิดพอร์ต
-          return next().then(function () { return wait(800 + data.length / 20); })
+          return next().then(function () { j.note('รอเครื่องพิมพ์พิมพ์ให้เสร็จ…'); return nap(j, 800 + data.length / 20); })
             .then(function () { return wr.close(); }).then(function () { return p.close(); })
             .catch(function (e) { try { wr.releaseLock(); } catch (x) {} return p.close().catch(function () {}).then(function () { throw e; }); });
         };
@@ -133,9 +135,10 @@ window.RcPrinter = (function () {
         var ch = all.filter(function (c) { return c.properties.write; })[0] ||
                  all.filter(function (c) { return c.properties.writeWithoutResponse; })[0];
         if (!ch) throw new Error('เครื่องนี้ไม่รับข้อมูลทาง BLE — เปลี่ยนเป็น "บลูทูธ (จับคู่แล้ว)"');
-        return function (data) {
+        return function (data, j) {
           var i = 0, ack = ch.properties.write, size = 100;   // [v1.93.3] กลับเป็นชิ้นละ 100 ไบต์เหมือน v1.65.0 (v1.67.0 ใช้ 180 → ชิ้นใหญ่อาจถูกทิ้งเมื่อ MTU เล็ก)
           function next() {
+            step(j, i, data.length);
             if (i >= data.length) return wait(500).then(function () { bleDev.gatt.disconnect(); });
             var from = i, part = data.slice(i, i += size);
             return ack ? ch.writeValueWithResponse(part).then(next, function (e) { if (from === 0 && size > 100) { size = 100; i = 0; return next(); } throw e; })
@@ -159,10 +162,57 @@ window.RcPrinter = (function () {
         });
         if (ep === undefined) throw new Error('ไม่พบช่องพิมพ์ทาง USB');
         return d.claimInterface(intf).then(function () {
-          return function (data) { return d.transferOut(ep, data).then(function () { return d.close(); }); };
+          return function (data, j) {      // [v1.95.0] ส่งทีละ 4096 ไบต์ (ข้อมูลเหมือนเดิมทุกไบต์) เพื่อรายงาน % และหยุดได้กลางทาง
+            var i = 0;
+            function next() {
+              step(j, i, data.length);
+              if (i >= data.length) return d.close();
+              var part = data.slice(i, i += 4096);
+              return d.transferOut(ep, part).then(next);
+            }
+            return next();
+          };
         });
       });
     });
+  }
+
+  // ---------- [v1.95.0] หน้าจอ "กำลังพิมพ์... N%" ทับทั้งหน้า + ปุ่มหยุดพิมพ์ ----------
+  function noop() {}
+  function cancelled() { var e = new Error('หยุดพิมพ์แล้ว'); e.name = 'Cancelled'; return e; }
+  function step(j, i, n) { if (j.stop) throw cancelled(); j.tick(n ? i / n : 1); }      // เรียกก่อนส่งแต่ละชิ้น: ผู้ใช้กดหยุด → ออกทันที · ไม่งั้นรายงาน %
+  function nap(j, ms) {                                                                  // รอแบบปลุกได้ (กดหยุดแล้วไม่ต้องรอจนครบเวลา)
+    return new Promise(function (res) { var t = setTimeout(res, ms); j.wake = function () { clearTimeout(t); res(); }; });
+  }
+  function overlay(j) {
+    var el = document.createElement('div'), last = Date.now(), pct = -1, timer;
+    el.setAttribute('role', 'alertdialog');
+    el.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;box-sizing:border-box;color:#fff;text-align:center;font:700 24px/1.4 system-ui,sans-serif;touch-action:none;user-select:none';
+    el.innerHTML = '<div class="pt">🖨</div>' +
+      '<div style="width:80%;max-width:320px;height:10px;border-radius:5px;background:rgba(255,255,255,.25);overflow:hidden"><i class="pb" style="display:block;height:100%;width:0;background:#2dd4bf;transition:width .2s"></i></div>' +
+      '<div class="pw" hidden style="font:500 16px/1.5 system-ui,sans-serif;color:#fde68a;max-width:320px"></div>' +
+      '<button type="button" class="px" style="margin-top:8px;padding:14px 36px;border:0;border-radius:12px;background:#dc2626;color:#fff;font:700 20px system-ui,sans-serif">หยุดพิมพ์</button>';
+    var t = el.querySelector('.pt'), bar = el.querySelector('.pb'), w = el.querySelector('.pw'), x = el.querySelector('.px');
+    function alive() { last = Date.now(); w.hidden = true; }
+    function note(msg) { t.textContent = msg; alive(); }
+    note('กำลังเชื่อมต่อเครื่องพิมพ์…');
+    x.onclick = function () { x.disabled = true; x.textContent = 'กำลังหยุด…'; j.cancel(); };
+    timer = setInterval(function () {            // ไม่คืบหน้านาน → เตือนให้ตรวจเครื่อง แล้วกดหยุดได้
+      if (Date.now() - last > 12000) { w.textContent = 'ช้าผิดปกติ — ตรวจว่าเครื่องพิมพ์เปิดอยู่ มีกระดาษ และแบตเตอรี่พอ · ถ้าเครื่องไม่ตอบสนองให้กด "หยุดพิมพ์"'; w.hidden = false; }
+    }, 1000);
+    document.body.appendChild(el); ui(true);
+    return {
+      note: note,
+      tick: function (f) {
+        var n = Math.max(0, Math.min(99, Math.floor(f * 100)));     // ค้างที่ 99% จนส่งเสร็จจริง
+        if (n === pct) return;
+        pct = n; bar.style.width = n + '%'; t.textContent = 'กำลังพิมพ์... ' + n + '%'; alive();
+      },
+      close: function () {
+        clearInterval(timer); el.remove();
+        if (!document.getElementById('rp') && !wz) ui(false);       // ไม่มีหน้าต่างอื่นเปิดค้างอยู่
+      }
+    };
   }
 
   var busy = false;
@@ -171,11 +221,23 @@ window.RcPrinter = (function () {
     if (!has(p.mode)) return Promise.reject(new Error('เบราว์เซอร์นี้พิมพ์ตรงไม่ได้ — เปิดด้วย Chrome บน Android (เวอร์ชันล่าสุด)'));
     if (busy) return Promise.reject(new Error('กำลังพิมพ์อยู่'));
     busy = true;
-    var send;
-    return (p.mode === 'serial' ? serial() : p.mode === 'ble' ? ble() : usb())
-      .then(function (s) { send = s; return source === 'text' ? textPage(p.width) : source ? fromBlob(source, p.width, p.shift) : testPage(p.width); })
-      .then(function (cv) { return send(toBytes(cv)); })
-      .then(function () { busy = false; }, function (e) { busy = false; port = usbDev = null; throw e; });
+    var j = { stop: false, wr: null, wake: null }, send, ov;
+    j.abort = function () {           // ตัดการเชื่อมต่อ → การเขียนที่ค้างอยู่ล้มเหลวทันที (กรณีเครื่องพิมพ์ไม่ตอบ)
+      try { if (bleDev && bleDev.gatt && bleDev.gatt.connected) bleDev.gatt.disconnect(); } catch (x) {}
+      try { if (usbDev && usbDev.opened) usbDev.close().catch(noop); } catch (x) {}
+      try { if (j.wr) j.wr.abort().catch(noop); else if (p.mode === 'serial' && port) port.close().catch(noop); } catch (x) {}
+    };
+    var stopped = new Promise(function (res, rej) {
+      j.cancel = function () { j.stop = true; if (j.wake) j.wake(); j.abort(); rej(cancelled()); };
+    });
+    ov = overlay(j); j.tick = ov.tick; j.note = ov.note;
+    function fin() { busy = false; ov.close(); }
+    var work = (p.mode === 'serial' ? serial() : p.mode === 'ble' ? ble() : usb())
+      .then(function (s) { if (j.stop) { j.abort(); throw cancelled(); } send = s; ov.note('กำลังเตรียมข้อมูล…'); return source === 'text' ? textPage(p.width) : source ? fromBlob(source, p.width, p.shift) : testPage(p.width); })
+      .then(function (cv) { if (j.stop) throw cancelled(); var bytes = toBytes(cv); j.tick(0); return send(bytes, j); });
+    work.catch(noop);                 // กดหยุดแล้ว งานเดิมที่ล้มทีหลังไม่ต้องรายงานซ้ำ
+    return Promise.race([work, stopped])
+      .then(function () { fin(); }, function (e) { fin(); port = usbDev = null; throw e; });
   }
   function forget() {                 // เปลี่ยนเครื่องพิมพ์
     var jobs = [];
@@ -246,7 +308,7 @@ window.RcPrinter = (function () {
     n.textContent = '🖨 กำลังพิมพ์เอกสาร…';
     document.body.appendChild(n);
     print(blob).then(function () { n.textContent = '✓ พิมพ์แล้ว'; setTimeout(function () { n.remove(); }, 2000); },
-      function () { n.remove(); dialog(blob, 'ยังพิมพ์ไม่ได้ — เปิดเครื่องพิมพ์ แล้วกด "พิมพ์ใบนี้"'); });
+      function (e) { n.remove(); if (e && e.name === 'Cancelled') return; dialog(blob, 'ยังพิมพ์ไม่ได้ — เปิดเครื่องพิมพ์ แล้วกด "พิมพ์ใบนี้"'); });
   }
 
   // [v1.84.0] ปุ่ม "ทดสอบการพิมพ์" (หน้าค้างชำระ · ต่อเครื่องแล้วเท่านั้น): พิมพ์ข้อความ "ทดสอบการพิมพ์" ออกเครื่องพิมพ์ที่ต่ออยู่
@@ -258,7 +320,7 @@ window.RcPrinter = (function () {
     n.textContent = '🖨 กำลังทดสอบการพิมพ์…';
     document.body.appendChild(n);
     print('text').then(function () { n.textContent = '✓ ส่งไปเครื่องพิมพ์แล้ว'; setTimeout(function () { n.remove(); }, 2000); },
-      function (e) { n.style.background = '#b91c1c'; n.textContent = 'พิมพ์ไม่สำเร็จ — ' + ((e && e.message) || 'ตรวจสอบเครื่องพิมพ์'); setTimeout(function () { n.remove(); }, 3500); });
+      function (e) { n.style.background = '#b91c1c'; n.textContent = e && e.name === 'Cancelled' ? 'หยุดพิมพ์แล้ว' : 'พิมพ์ไม่สำเร็จ — ' + ((e && e.message) || 'ตรวจสอบเครื่องพิมพ์'); setTimeout(function () { n.remove(); }, 3500); });
   }
 
   // ---------- หน้าต่างพิมพ์ ----------
@@ -300,6 +362,7 @@ window.RcPrinter = (function () {
       var bs = box.querySelectorAll('.go,.t');
       bs.forEach(function (b) { b.disabled = true; }); msg.textContent = 'กำลังพิมพ์…'; q('.alt').hidden = true;
       print(src).then(function () { msg.textContent = '✓ ส่งไปเครื่องพิมพ์แล้ว'; }, function (e) {
+        if (e && e.name === 'Cancelled') { msg.textContent = 'หยุดพิมพ์แล้ว — ถ้าเครื่องพิมพ์ค้าง ให้ปิด-เปิดเครื่องพิมพ์ใหม่'; return; }
         msg.textContent = e && e.name === 'NotFoundError' ? 'ยังไม่ได้เลือกเครื่องพิมพ์' :
           e && (e.name === 'NetworkError' || e.name === 'InvalidStateError') ? 'ต่อเครื่องพิมพ์ไม่ได้ — ตรวจว่าเปิดเครื่องอยู่และอยู่ใกล้ แล้วกดอีกครั้ง' :
           (e && e.message) || 'พิมพ์ไม่สำเร็จ';
