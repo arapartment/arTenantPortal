@@ -67,7 +67,7 @@
 <script src="config.js?v=1.36.0"></script>
 <!-- [v1.93.1] store.js โหลดแบบ defer ต่อไป · printer.js กลับมาโหลดแบบปกติ (ตัวพิมพ์ต้องพร้อมก่อนรับข้อความสั่งพิมพ์จากเว็บด้านใน) -->
 <script src="store.js?v=1.40.0" defer></script>
-<script src="printer.js?v=1.96.1"></script>
+<script src="printer.js?v=1.96.2"></script>
 <script>
 /* [v1.25.0] ติดตั้งทางลัดลงมือถือ (PWA)
  * - Android/Chrome/Edge: จับ beforeinstallprompt → แถบเชิญบนสุด + ปุ่ม "ติดตั้ง" เปิดหน้าต่างติดตั้งของระบบ
@@ -194,7 +194,7 @@ var PWA = (function () {
     if (d.type !== 'arapart-install') return;
     install(d.lang === 'en' || d.lang === 'my' || d.lang === 'th' ? d.lang : lang);
   });
-  if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js?v=1.96.1').catch(function () {}); });
+  if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js?v=1.96.2').catch(function () {}); });
   return { ready: function () { loaded = true; refresh(); } };
 })();
 </script>
