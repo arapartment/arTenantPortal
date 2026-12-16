@@ -1,926 +1,842 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>เอ อาร์ อพาร์ทเม้นท์ - ระบบบริการผู้เช่าออนไลน์</title>
-  <style>
-    :root {
-      --primary: #1E3A8A;
-      --primary-hover: #172554;
-      --accent: #2563EB;
-      --bg-page: #F8FAFC;
-      --bg-card: #FFFFFF;
-      --bg-input: #F1F5F9;
-      --text-main: #0F172A;
-      --text-muted: #475569;
-      --border: #CBD5E1;
-      --notice-bg: #FFFBEB;
-      --notice-border: #F59E0B;
-      --notice-text: #78350F;
-      --radius-lg: 1.375rem;
-      --radius-md: 0.875rem;
-      --radius-sm: 0.625rem;
-      --shadow-sm: 0 4px 20px -2px rgba(15, 23, 42, 0.08);
-    }
-
-    html {
-      font-size: 16px;
-      transition: font-size 0.15s ease;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans Thai", sans-serif;
-    }
-
-    body {
-      background-color: var(--bg-page);
-      color: var(--text-main);
-      line-height: 1.6;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      font-size: 1.125rem;
-    }
-
-    .app-container {
-      width: 100%;
-      max-width: 31rem;
-      min-height: 100vh;
-      background-color: var(--bg-page);
-      display: flex;
-      flex-direction: column;
-      padding-bottom: 2.5rem;
-    }
-
-    /* Top Bar */
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 1.125rem 1.25rem 0.875rem;
-      background-color: var(--bg-page);
-      gap: 0.5rem;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      min-width: 0;
-    }
-
-    .brand-logo {
-      width: 2.75rem;
-      height: 2.75rem;
-      background: linear-gradient(135deg, var(--primary), var(--accent));
-      color: #FFFFFF;
-      font-weight: 700;
-      font-size: 1.25rem;
-      border-radius: 0.75rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .brand-info h1 {
-      font-size: 1.2rem;
-      font-weight: 700;
-      color: var(--text-main);
-      line-height: 1.25;
-    }
-
-    .brand-info p {
-      font-size: 0.9rem;
-      color: var(--text-muted);
-    }
-
-    .top-controls {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      flex-shrink: 0;
-    }
-
-    /* Font Size Controls (ก- / ก+) */
-    .font-switch {
-      display: flex;
-      align-items: center;
-      background-color: #E2E8F0;
-      padding: 0.25rem;
-      border-radius: 1.5rem;
-      gap: 0.125rem;
-    }
-
-    .font-btn {
-      border: none;
-      background: #FFFFFF;
-      padding: 0.45rem 0.65rem;
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: var(--primary);
-      border-radius: 1.25rem;
-      cursor: pointer;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-      transition: all 0.15s;
-      line-height: 1;
-    }
-
-    .font-btn:hover:not(:disabled) {
-      background-color: var(--primary);
-      color: #FFFFFF;
-    }
-
-    .font-btn:disabled {
-      background: transparent;
-      color: #94A3B8;
-      box-shadow: none;
-      cursor: not-allowed;
-    }
-
-    /* Language Switch */
-    .lang-switch {
-      display: flex;
-      background-color: #E2E8F0;
-      padding: 0.25rem;
-      border-radius: 1.5rem;
-    }
-
-    .lang-btn {
-      border: none;
-      background: transparent;
-      padding: 0.45rem 0.75rem;
-      font-size: 0.9rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      border-radius: 1.25rem;
-      cursor: pointer;
-      transition: all 0.2s;
-      line-height: 1;
-    }
-
-    .lang-btn.active {
-      background-color: #FFFFFF;
-      color: var(--primary);
-      box-shadow: 0 1px 3px rgba(0,0,0,0.12);
-    }
-
-    /* Notice Banner */
-    .notice-wrapper {
-      padding: 0.25rem 1.25rem 1.25rem;
-    }
-
-    .notice-banner {
-      background-color: var(--notice-bg);
-      border: 2px solid var(--notice-border);
-      border-radius: var(--radius-md);
-      padding: 1rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-      cursor: pointer;
-      transition: transform 0.15s ease;
-    }
-
-    .notice-banner:hover {
-      transform: translateY(-1px);
-    }
-
-    .notice-top-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-    }
-
-    .notice-badge {
-      background-color: #FDE68A;
-      color: var(--notice-text);
-      font-size: 0.875rem;
-      font-weight: 700;
-      padding: 0.25rem 0.625rem;
-      border-radius: 0.5rem;
-    }
-
-    .notice-action {
-      display: flex;
-      align-items: center;
-      gap: 0.25rem;
-      color: var(--notice-text);
-      font-size: 0.9375rem;
-      font-weight: 700;
-      text-decoration: underline;
-    }
-
-    .notice-text {
-      font-size: 1.0625rem;
-      font-weight: 700;
-      color: var(--notice-text);
-      line-height: 1.45;
-    }
-
-    /* Main Login Card */
-    .login-card {
-      background-color: var(--bg-card);
-      margin: 0 1.25rem;
-      padding: 2rem 1.5rem;
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-sm);
-      border: 1px solid var(--border);
-    }
-
-    .card-header {
-      margin-bottom: 1.75rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 0.75rem;
-    }
-
-    .card-header-text h2 {
-      font-size: 1.625rem;
-      font-weight: 700;
-      color: var(--text-main);
-      margin-bottom: 0.25rem;
-    }
-
-    .card-header-text p {
-      font-size: 1.0625rem;
-      color: var(--text-muted);
-      line-height: 1.45;
-    }
-
-    /* User Guide Pill Button in Card Header */
-    .guide-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.375rem;
-      background-color: #EFF6FF;
-      color: var(--primary);
-      border: 1.5px solid #BFDBFE;
-      border-radius: 2rem;
-      padding: 0.45rem 0.875rem;
-      font-size: 0.9375rem;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-      transition: all 0.15s;
-    }
-
-    .guide-btn:hover {
-      background-color: #DBEAFE;
-      border-color: var(--accent);
-    }
-
-    .form-group {
-      margin-bottom: 1.5rem;
-    }
-
-    .label-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 0.625rem;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-    }
-
-    label {
-      font-size: 1.125rem;
-      font-weight: 700;
-      color: var(--text-main);
-    }
-
-    .forgot-link {
-      font-size: 1rem;
-      font-weight: 600;
-      color: var(--accent);
-      text-decoration: underline;
-      padding: 0.25rem 0;
-    }
-
-    .input-wrapper {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-
-    .input-icon {
-      position: absolute;
-      left: 1rem;
-      color: var(--text-muted);
-      display: flex;
-      align-items: center;
-      pointer-events: none;
-    }
-
-    input[type="text"],
-    input[type="password"] {
-      width: 100%;
-      height: 3.625rem;
-      background-color: var(--bg-input);
-      border: 2px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 0 3.375rem 0 3.125rem;
-      font-size: 1.1875rem;
-      font-weight: 500;
-      color: var(--text-main);
-      transition: all 0.2s;
-    }
-
-    input::placeholder {
-      color: #64748B;
-      font-size: 1.0625rem;
-    }
-
-    input:focus {
-      outline: none;
-      background-color: #FFFFFF;
-      border-color: var(--accent);
-      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15);
-    }
-
-    .input-action-btn {
-      position: absolute;
-      right: 0.625rem;
-      background: none;
-      border: none;
-      color: var(--text-muted);
-      cursor: pointer;
-      padding: 0.625rem;
-      display: flex;
-      align-items: center;
-      border-radius: 0.625rem;
-    }
-
-    .input-action-btn:hover {
-      color: var(--text-main);
-      background-color: rgba(0,0,0,0.06);
-    }
-
-    /* Checkbox */
-    .remember-group {
-      margin: 1.5rem 0 1.75rem;
-    }
-
-    .checkbox-label {
-      display: flex;
-      align-items: flex-start;
-      gap: 0.875rem;
-      cursor: pointer;
-    }
-
-    .checkbox-label input[type="checkbox"] {
-      width: 1.5rem;
-      height: 1.5rem;
-      margin-top: 0.125rem;
-      accent-color: var(--accent);
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .checkbox-text-main {
-      font-size: 1.0625rem;
-      font-weight: 700;
-      color: var(--text-main);
-      display: block;
-    }
-
-    .checkbox-text-sub {
-      font-size: 0.9375rem;
-      color: var(--text-muted);
-      display: block;
-      margin-top: 0.25rem;
-      line-height: 1.45;
-    }
-
-    /* Buttons */
-    .btn-primary {
-      width: 100%;
-      height: 3.75rem;
-      background-color: var(--primary);
-      color: #FFFFFF;
-      border: none;
-      border-radius: var(--radius-md);
-      font-size: 1.25rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.625rem;
-      transition: background-color 0.2s, transform 0.1s;
-    }
-
-    .btn-primary:hover {
-      background-color: var(--primary-hover);
-    }
-
-    .btn-primary:active {
-      transform: scale(0.99);
-    }
-
-    .divider {
-      display: flex;
-      align-items: center;
-      text-align: center;
-      margin: 1.625rem 0;
-      color: var(--text-muted);
-      font-size: 1rem;
-      font-weight: 600;
-    }
-
-    .divider::before,
-    .divider::after {
-      content: '';
-      flex: 1;
-      border-bottom: 1.5px solid var(--border);
-    }
-
-    .divider span {
-      padding: 0 0.875rem;
-    }
-
-    .btn-secondary {
-      width: 100%;
-      height: 3.5rem;
-      background-color: #FFFFFF;
-      color: var(--primary);
-      border: 2px solid var(--primary);
-      border-radius: var(--radius-md);
-      font-size: 1.125rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.625rem;
-      transition: all 0.2s;
-    }
-
-    .btn-secondary:hover {
-      background-color: var(--bg-input);
-    }
-
-    /* Role Switcher */
-    .card-footer-controls {
-      margin-top: 1.75rem;
-      padding-top: 1.25rem;
-      border-top: 1.5px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.75rem;
-      flex-wrap: wrap;
-    }
-
-    .role-label {
-      font-size: 1rem;
-      font-weight: 600;
-      color: var(--text-muted);
-    }
-
-    .role-select {
-      appearance: none;
-      background-color: var(--bg-input);
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 0.625rem 2.25rem 0.625rem 0.875rem;
-      font-size: 1rem;
-      font-weight: 700;
-      color: var(--text-main);
-      cursor: pointer;
-      background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230F172A' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
-      background-repeat: no-repeat;
-      background-position: right 0.625rem center;
-      background-size: 1.125rem;
-    }
-
-    /* Footer */
-    .page-footer {
-      margin-top: auto;
-      padding: 1.75rem 1.25rem 0;
-      text-align: center;
-    }
-
-    .support-link {
-      display: inline-flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      align-items: center;
-      gap: 0.5rem;
-      font-size: 1rem;
-      color: var(--text-main);
-      background-color: #FFFFFF;
-      padding: 0.75rem 1.25rem;
-      border-radius: 1.75rem;
-      border: 1.5px solid var(--border);
-      text-decoration: none;
-      margin-bottom: 1rem;
-      transition: border-color 0.2s;
-    }
-
-    .support-link:hover {
-      border-color: var(--accent);
-    }
-
-    .support-link strong {
-      color: #047857;
-      font-weight: 700;
-      font-size: 1.0625rem;
-    }
-
-    .version-text {
-      font-size: 0.875rem;
-      color: var(--text-muted);
-    }
-
-    /* Modal */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.6);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 1.25rem;
-      z-index: 50;
-      backdrop-filter: blur(2px);
-    }
-
-    .modal-overlay.open {
-      display: flex;
-    }
-
-    .modal-box {
-      background: #FFFFFF;
-      border-radius: var(--radius-lg);
-      max-width: 27rem;
-      width: 100%;
-      padding: 1.75rem;
-      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
-      max-height: 85vh;
-      overflow-y: auto;
-    }
-
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 1rem;
-    }
-
-    .modal-title {
-      font-size: 1.3125rem;
-      font-weight: 700;
-      color: var(--text-main);
-      margin-bottom: 0.625rem;
-      line-height: 1.35;
-    }
-
-    .modal-close {
-      background: var(--bg-input);
-      border: none;
-      width: 2.375rem;
-      height: 2.375rem;
-      border-radius: 50%;
-      font-size: 1.5rem;
-      color: var(--text-main);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .modal-body {
-      font-size: 1.0625rem;
-      color: #1E293B;
-      line-height: 1.65;
-      margin-bottom: 1.5rem;
-    }
-
-    .guide-step {
-      background-color: var(--bg-input);
-      border-radius: var(--radius-md);
-      padding: 1rem;
-      margin-bottom: 0.875rem;
-    }
-
-    .guide-step-title {
-      font-weight: 700;
-      color: var(--primary);
-      margin-bottom: 0.25rem;
-      font-size: 1.0625rem;
-    }
-
-    .guide-step-desc {
-      font-size: 1rem;
-      color: var(--text-main);
-      line-height: 1.5;
-    }
-
-    .modal-nav {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.75rem;
-    }
-
-    .dots {
-      display: flex;
-      gap: 0.5rem;
-    }
-
-    .dot {
-      width: 0.625rem;
-      height: 0.625rem;
-      border-radius: 50%;
-      background: #CBD5E1;
-    }
-
-    .dot.active {
-      width: 1.625rem;
-      border-radius: 0.375rem;
-      background: var(--primary);
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>รายงานตรวจระบบ ARapart Tenant Portal v1.96.4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;600;700&family=Sarabun:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#EEF1F0; --surface:#FFFFFF; --ink:#16252E; --muted:#53656E; --line:#CCD5D2; --line2:#E1E7E5;
+  --brand:#0E5A61; --brand-ink:#FFFFFF; --brand-soft:#DCEDEE;
+  --hi:#B83232; --hi-soft:#F8E3E1; --md:#A86A00; --md-soft:#FBEBCB; --lo:#2F6F92; --lo-soft:#DDEBF3; --ok:#2E7A4B; --ok-soft:#DFF0E4;
+  --l-br:#2F6F92; --l-gh:#6A4C93; --l-gas:#0E5A61; --l-ca:#A86A00; --l-sh:#2E7A4B; --l-ex:#8A4B5E;
+  --r:10px; --font:'Sarabun','Noto Sans Thai',Tahoma,'Segoe UI',sans-serif; --head:'Anuphan','Sarabun','Noto Sans Thai',Tahoma,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#101A1F; --surface:#17242B; --ink:#E6EEEC; --muted:#9FB1B7; --line:#2B3C44; --line2:#22313A;
+    --brand:#5CC4CC; --brand-ink:#08262A; --brand-soft:#1B3A40;
+    --hi:#FF8F88; --hi-soft:#3A1F21; --md:#F2B552; --md-soft:#3A2D12; --lo:#7FBCE0; --lo-soft:#1B3140; --ok:#7FD39C; --ok-soft:#173226;
+    --l-br:#7FBCE0; --l-gh:#B79BE0; --l-gas:#5CC4CC; --l-ca:#F2B552; --l-sh:#7FD39C; --l-ex:#E7A0B6;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--font);-webkit-text-size-adjust:100%}
+h1,h2,h3,h4{font-family:var(--head);line-height:1.3;margin:0}
+a{color:var(--brand)}
+code,.ref{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.84em}
+.wrap{max-width:1040px;margin:0 auto;padding:0 18px}
+header.top{background:var(--brand);color:var(--brand-ink);padding:30px 0 26px}
+header.top h1{font-size:clamp(1.55rem,4.4vw,2.3rem);font-weight:700;letter-spacing:.2px}
+header.top p{margin:8px 0 0;max-width:62ch;opacity:.92}
+header.top .meta{margin-top:14px;font-size:.88rem;opacity:.85}
+nav.bar{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+nav.bar .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin}
+nav.bar a{flex:0 0 auto;padding:13px 14px;text-decoration:none;color:var(--muted);font-weight:600;font-size:.95rem;border-bottom:3px solid transparent;white-space:nowrap}
+nav.bar a.on{color:var(--brand);border-bottom-color:var(--brand)}
+nav.bar a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+section{padding:34px 0 8px}
+section>.wrap>h2{font-size:1.5rem;margin-bottom:6px}
+.lead{color:var(--muted);max-width:68ch;margin:4px 0 20px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0 8px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
+.stat b{display:block;font-family:var(--head);font-size:1.55rem;line-height:1.2}
+.stat span{color:var(--muted);font-size:.86rem}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.pill{display:inline-block;padding:1px 10px;border-radius:99px;font-size:.78rem;font-weight:700;line-height:1.6}
+.pill.hi{background:var(--hi-soft);color:var(--hi)} .pill.md{background:var(--md-soft);color:var(--md)} .pill.lo{background:var(--lo-soft);color:var(--lo)}
+.tag{display:inline-block;padding:0 9px;border-radius:6px;font-size:.78rem;background:var(--brand-soft);color:var(--brand);font-weight:600}
+ul.tight{margin:6px 0 0;padding-left:1.15em} ul.tight li{margin:3px 0}
+.note{border-left:4px solid var(--md);background:var(--md-soft);padding:10px 14px;border-radius:0 var(--r) var(--r) 0;margin:14px 0;font-size:.95rem}
+.good{border-left-color:var(--ok);background:var(--ok-soft)}
+
+/* architecture */
+.arch{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px}
+.arch svg{min-width:760px;width:100%;height:auto;display:block}
+.arch text{font-family:var(--font);fill:var(--ink)}
+.arch .bx{fill:var(--surface);stroke:var(--line);stroke-width:1.4}
+.arch .ln{stroke:var(--muted);stroke-width:1.5;fill:none}
+.arch .sm{font-size:11.5px;fill:var(--muted)}
+
+/* flow */
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
+.tabs button{flex:0 0 auto;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 14px;border-radius:99px;font:600 .9rem var(--font);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0 0 14px;font-size:.84rem;color:var(--muted)}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.rail{position:relative;margin:0;padding:0;list-style:none}
+.rail:before{content:"";position:absolute;left:15px;top:8px;bottom:8px;width:2px;background:var(--line)}
+.step{position:relative;padding:0 0 14px 44px}
+.step .mk{position:absolute;left:3px;top:4px;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;color:#fff;font-size:.74rem;font-weight:700}
+html .step .mk{color:#fff} @media (prefers-color-scheme:dark){.step .mk{color:#0b1418}}
+.step .bd{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px}
+.step .lay{font-size:.78rem;font-weight:700}
+.step h4{font-size:1rem;margin:1px 0 3px}
+.step p{margin:0;color:var(--muted);font-size:.93rem}
+.step .ref{display:block;margin-top:5px;color:var(--muted)}
+.br{margin:8px 0 0;padding:8px 12px;background:var(--bg);border-radius:8px;font-size:.9rem}
+.br div{display:flex;gap:8px;margin:3px 0}
+.br b{flex:0 0 auto;min-width:5.5em}
+.fchip{display:inline-block;margin:6px 6px 0 0;padding:0 9px;border-radius:6px;font-size:.78rem;font-weight:700;text-decoration:none;border:1px solid currentColor}
+.fchip.hi{color:var(--hi)} .fchip.md{color:var(--md)} .fchip.lo{color:var(--lo)}
+
+/* findings */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}
+.filters .grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.filters .grp>span{font-size:.84rem;color:var(--muted);margin-right:2px}
+.filters button{border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:5px 12px;border-radius:99px;font:600 .85rem var(--font);cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.count{color:var(--muted);font-size:.9rem;margin:0 0 10px}
+.fl{display:grid;gap:10px}
+details.f{background:var(--surface);border:1px solid var(--line);border-left-width:5px;border-radius:var(--r)}
+details.f.hi{border-left-color:var(--hi)} details.f.md{border-left-color:var(--md)} details.f.lo{border-left-color:var(--lo)}
+details.f summary{cursor:pointer;list-style:none;padding:12px 16px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+details.f summary::-webkit-details-marker{display:none}
+details.f summary:after{content:"+";margin-left:auto;font-weight:700;color:var(--muted)}
+details.f[open] summary:after{content:"–"}
+details.f .id{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;font-size:.85rem;color:var(--muted)}
+details.f .tt{font-weight:600;flex:1 1 260px}
+details.f .in{padding:2px 16px 14px;border-top:1px dashed var(--line2)}
+details.f dl{margin:10px 0 0;display:grid;grid-template-columns:7.5em 1fr;gap:6px 12px}
+details.f dt{font-weight:700;color:var(--muted);font-size:.9rem}
+details.f dd{margin:0}
+@media (max-width:560px){details.f dl{grid-template-columns:1fr} details.f dt{margin-top:6px}}
+details.f.flash{animation:fl 1.6s ease-out}
+@keyframes fl{0%{box-shadow:0 0 0 4px var(--brand)}100%{box-shadow:0 0 0 0 transparent}}
+
+/* phases */
+.phase{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin:0 0 14px;overflow:hidden}
+.phase>header{padding:14px 18px;background:var(--brand-soft);display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
+.phase>header h3{font-size:1.15rem}
+.phase>header .when{margin-left:auto;font-size:.86rem;color:var(--muted)}
+.phase .pb{padding:14px 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px 22px}
+.phase h4{font-size:.95rem;margin-bottom:4px;color:var(--brand)}
+.phase ul{margin:0;padding-left:1.15em} .phase li{margin:3px 0}
+.bar{display:flex;gap:4px;margin:6px 0 20px}
+.bar div{flex:1;border-radius:6px;padding:8px 10px;font-size:.84rem;background:var(--brand-soft);color:var(--ink)}
+.bar div b{display:block;font-family:var(--head)}
+
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+.tw{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+th,td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--line2);vertical-align:top}
+th{background:var(--brand-soft);font-family:var(--head);font-size:.88rem;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+footer{padding:30px 0 50px;color:var(--muted);font-size:.88rem}
+@media print{
+  nav.bar,.filters,.tabs{display:none} header.top{background:#fff;color:#000;border-bottom:2px solid #000}
+  body{background:#fff} section{break-inside:auto} details.f,.phase,.step{break-inside:avoid}
+  #flowBox .flow{display:block!important}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto} details.f.flash{animation:none}}
+</style>
 </head>
 <body>
 
-  <div class="app-container">
-    <!-- Top Bar -->
-    <header class="topbar">
-      <div class="brand">
-        <div class="brand-logo">ar</div>
-        <div class="brand-info">
-          <h1 data-th="เอ อาร์ อพาร์ทเม้นท์" data-en="AR Apartment">เอ อาร์ อพาร์ทเม้นท์</h1>
-          <p data-th="ระบบบริการผู้เช่าออนไลน์" data-en="Tenant Portal">ระบบบริการผู้เช่าออนไลน์</p>
-        </div>
-      </div>
-      <div class="top-controls">
-        <!-- Font Size Adjuster -->
-        <div class="font-switch" role="group" aria-label="ปรับขนาดตัวอักษร">
-          <button type="button" class="font-btn" id="btn-font-dec" onclick="changeFontSize(-1)" title="ลดขนาดตัวอักษร">ก-</button>
-          <button type="button" class="font-btn" id="btn-font-inc" onclick="changeFontSize(1)" title="เพิ่มขนาดตัวอักษร">ก+</button>
-        </div>
-        <!-- Language Switcher -->
-        <div class="lang-switch">
-          <button type="button" class="lang-btn active" onclick="setLang('th')">ไทย</button>
-          <button type="button" class="lang-btn" onclick="setLang('en')">EN</button>
-        </div>
-      </div>
-    </header>
+<header class="top">
+  <div class="wrap">
+    <h1>รายงานตรวจระบบบริการผู้เช่าออนไลน์ ARapart Tenant Portal</h1>
+    <p>ตรวจข้อบกพร่อง ความซ้ำซ้อน และจุดที่โหลดช้า พร้อมแผนผังการทำงานของโปรแกรม (Program Flow) และแผนปรับปรุงแบ่งเป็นเฟส</p>
+    <div class="meta">ตรวจจากไฟล์ ARapart_TenantPortal_v1_96_4.zip (เวอร์ชัน 1.96.4) วันที่จัดทำ 16 ธันวาคม 2569</div>
+  </div>
+</header>
 
-    <!-- Notice Banner -->
-    <div class="notice-wrapper">
-      <div class="notice-banner" onclick="openNoticeModal()" role="button" tabindex="0">
-        <div class="notice-top-row">
-          <span class="notice-badge" data-th="ประกาศสำคัญ (1/3)" data-en="Notice (1/3)">ประกาศสำคัญ (1/3)</span>
-          <div class="notice-action">
-            <span data-th="แตะเพื่ออ่านทั้งหมด" data-en="Read more">แตะเพื่ออ่านทั้งหมด</span>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
-          </div>
-        </div>
-        <div class="notice-text" id="ticker-text" data-th="ขอใบเสร็จรับเงินค่าเช่า ทุกครั้งหลังชำระเงิน" data-en="Always request a rent receipt after payment">ขอใบเสร็จรับเงินค่าเช่า ทุกครั้งหลังชำระเงิน</div>
+<nav class="bar" aria-label="เมนูรายงาน">
+  <div class="wrap">
+    <a href="#sum" class="on">สรุป</a>
+    <a href="#arch">โครงสร้างระบบ</a>
+    <a href="#flow">Program Flow</a>
+    <a href="#find">ผลตรวจ</a>
+    <a href="#plan">แผนเป็นเฟส</a>
+    <a href="#app">ภาคผนวก</a>
+  </div>
+</nav>
+
+<main>
+
+<section id="sum">
+  <div class="wrap">
+    <h2>สรุปผลตรวจ</h2>
+    <p class="lead">ระบบออกแบบมาดีในเรื่องความปลอดภัยพื้นฐานและการแยกจากระบบเดิม ปัญหาหลักที่พบคือความเร็วตอนแคชหมดอายุ การถือ lock ระหว่างทำงานช้า และขนาดหน้าเว็บที่ส่งให้ผู้เช่าทุกครั้ง</p>
+
+    <div class="stats" id="stats"></div>
+
+    <div class="grid2">
+      <div class="card">
+        <h3>5 เรื่องที่ควรทำก่อน</h3>
+        <ul class="tight">
+          <li><b>P5</b> แจ้งชำระและนัดชำระ ส่งอีเมลและอัปโหลดสลิปขณะถือ lock ทั้งสคริปต์ ทำให้ผู้ดูแลที่รับชำระพร้อมกันอาจเจอ “ระบบไม่ว่าง”</li>
+          <li><b>P2</b> แคชอายุสั้น (15–60 วินาที) ผู้เช่าส่วนใหญ่เปิดวันละครั้ง จึงเจอเส้นทางอ่านชีตแบบเย็นเกือบทุกครั้ง</li>
+          <li><b>P4</b> แชตเขียนชีตทีละเซลล์ได้ถึง 200 ครั้งต่อการเปิดแชตหนึ่งครั้ง</li>
+          <li><b>P3</b> อ่านทั้งชีตแล้วกรองทีหลัง เวลาจะเพิ่มตามจำนวนเดือนที่สะสม</li>
+          <li><b>P1</b> หน้าเว็บประมาณ 500 KB ไม่ย่อ รวมโค้ดแอดมิน ผู้ดูแล ใบเสร็จ และ 3 ภาษาไว้ในหน้าเดียวกัน</li>
+        </ul>
+        <p style="margin:10px 0 0;font-size:.92rem;color:var(--muted)">และ <b>B1</b> ซึ่งอาจเขียนแถวซ้ำลงชีตยืนยันเดือนบิลไม่หยุด หากชื่อชีตเดือนไม่ตรงรูปแบบมาตรฐาน</p>
+      </div>
+      <div class="card">
+        <h3>จุดแข็งที่ควรรักษาไว้</h3>
+        <ul class="tight">
+          <li>ไม่มี <code>doPost</code> หน้าเว็บคุยกับ backend ผ่าน <code>google.script.run</code> เท่านั้น</li>
+          <li>Token เซ็น HMAC-SHA256 มีวันหมดอายุ และผูกกับเบอร์ปัจจุบัน เบอร์เปลี่ยนแล้ว token เดิมใช้ไม่ได้</li>
+          <li>เทียบรหัสแบบเวลาคงที่ (<code>_eq</code>) ล็อกห้องเมื่อใส่ผิดหลายครั้ง แอดมินแฮช 1,000 รอบ</li>
+          <li>ระบบเดิมเปิดแบบอ่านอย่างเดียว Portal เขียนเฉพาะไฟล์ของตัวเอง</li>
+          <li>งานเขียนสำคัญใช้ <code>LockService</code> มีตัวกันบันทึกซ้ำ (<code>rid</code>) และกันสูตรชีตใน <code>_safeText</code></li>
+          <li>ที่สุ่มตรวจฝั่งเบราว์เซอร์ ข้อความที่ใส่ใน <code>innerHTML</code> ผ่านฟังก์ชัน <code>esc()</code></li>
+        </ul>
       </div>
     </div>
 
-    <!-- Main Focused Login Card -->
-    <main class="login-card">
-      <div class="card-header">
-        <div class="card-header-text">
-          <h2 data-th="เข้าสู่ระบบผู้เช่า" data-en="Tenant Login">เข้าสู่ระบบผู้เช่า</h2>
-          <p data-th="กรอกเลขห้องและรหัสผ่าน" data-en="Enter your room number and password">กรอกเลขห้องและรหัสผ่าน</p>
-        </div>
-        <!-- User Guide Button -->
-        <button type="button" class="guide-btn" onclick="openGuideModal()" aria-label="เปิดคู่มือผู้ใช้งาน">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-          <span data-th="คู่มือ" data-en="Guide">คู่มือ</span>
-        </button>
-      </div>
-
-      <form onsubmit="handleLogin(event)">
-        <!-- Room Number -->
-        <div class="form-group">
-          <div class="label-row">
-            <label for="room-input" data-th="เลขห้อง" data-en="Room Number">เลขห้อง</label>
-          </div>
-          <div class="input-wrapper">
-            <span class="input-icon">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 4h3a2 2 0 0 1 2 2v14"/><path d="M2 20h3"/><path d="M13 20h9"/><path d="M10 12v.01"/><path d="M13 4.562v16.157a1 1 0 0 1-1.242.97L5 20V5.562a2 2 0 0 1 1.515-1.94l4-1A2 2 0 0 1 13 4.561Z"/></svg>
-            </span>
-            <input type="text" id="room-input" placeholder="เช่น 12" data-placeholder-th="เช่น 12" data-placeholder-en="e.g. 12" required>
-            <button type="button" class="input-action-btn" title="ดูตัวอย่างเลขห้อง" onclick="alert('ตัวอย่าง: กรอกเฉพาะตัวเลขห้อง เช่น 12 หรือ 204')">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-            </button>
-          </div>
-        </div>
-
-        <!-- Password -->
-        <div class="form-group">
-          <div class="label-row">
-            <label for="pass-input" data-th="รหัสผ่าน" data-en="Password">รหัสผ่าน</label>
-            <a href="#" class="forgot-link" data-th="ลืมรหัสผ่าน?" data-en="Forgot password?" onclick="event.preventDefault(); alert('กรุณาติดต่อเจ้าหน้าที่ผ่าน Line ID: arapart เพื่อรีเซ็ตรหัสผ่าน')">ลืมรหัสผ่าน?</a>
-          </div>
-          <div class="input-wrapper">
-            <span class="input-icon">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-            </span>
-            <input type="password" id="pass-input" placeholder="เบอร์โทรที่ลงทะเบียนไว้" data-placeholder-th="เบอร์โทรที่ลงทะเบียนไว้" data-placeholder-en="Registered phone number" required>
-            <button type="button" class="input-action-btn" id="toggle-pass" onclick="togglePassword()" aria-label="แสดงรหัสผ่าน">
-              <svg id="eye-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-            </button>
-          </div>
-        </div>
-
-        <!-- Remember Device -->
-        <div class="remember-group">
-          <label class="checkbox-label">
-            <input type="checkbox" checked>
-            <div>
-              <span class="checkbox-text-main" data-th="จดจำเครื่องนี้ (ไม่ต้องกรอกรหัสซ้ำ)" data-en="Remember this device">จดจำเครื่องนี้ (ไม่ต้องกรอกรหัสซ้ำ)</span>
-              <span class="checkbox-text-sub" data-th="ใช้เฉพาะมือถือส่วนตัว ไม่ควรเลือกบนเครื่องสาธารณะ" data-en="For personal devices only. Uncheck on shared devices.">ใช้เฉพาะมือถือส่วนตัว ไม่ควรเลือกบนเครื่องสาธารณะ</span>
-            </div>
-          </label>
-        </div>
-
-        <!-- Primary CTA -->
-        <button type="submit" class="btn-primary">
-          <span data-th="เข้าสู่ระบบ" data-en="Sign In">เข้าสู่ระบบ</span>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-        </button>
-      </form>
-
-      <div class="divider">
-        <span data-th="ยังไม่มีบัญชีใช้งาน?" data-en="New tenant?">ยังไม่มีบัญชีใช้งาน?</span>
-      </div>
-
-      <!-- Secondary CTA -->
-      <button type="button" class="btn-secondary" onclick="alert('ไปยังหน้าลงทะเบียนผู้เช่าครั้งแรก')">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
-        <span data-th="ลงทะเบียนครั้งแรก" data-en="First-Time Registration">ลงทะเบียนครั้งแรก</span>
-      </button>
-
-      <!-- Role Switcher -->
-      <div class="card-footer-controls">
-        <span class="role-label" data-th="บทบาท" data-en="Role">บทบาท</span>
-        <select class="role-select" aria-label="เลือกบทบาท">
-          <option value="tenant" data-th="ผู้เช่า" data-en="Tenant">ผู้เช่า</option>
-          <option value="admin" data-th="ผู้ดูแลหอพัก" data-en="Admin">ผู้ดูแลหอพัก</option>
-        </select>
-      </div>
-    </main>
-
-    <!-- Clean Footer -->
-    <footer class="page-footer">
-      <a href="#" class="support-link" onclick="event.preventDefault(); alert('คัดลอก Line ID: arapart เรียบร้อยแล้ว')">
-        <span data-th="ติดปัญหาการใช้งาน ติดต่อ" data-en="Need help? Contact">ติดปัญหาการใช้งาน ติดต่อ</span>
-        <strong>Line ID: arapart</strong>
-      </a>
-      <p class="version-text">เอ อาร์ อพาร์ทเม้นท์ Tenant Portal v1.71.0</p>
-    </footer>
-  </div>
-
-  <!-- Notice Modal -->
-  <div class="modal-overlay" id="notice-modal" onclick="if(event.target === this) closeNoticeModal()">
-    <div class="modal-box">
-      <div class="modal-header">
-        <span class="notice-badge" id="modal-tag">การชำระเงิน</span>
-        <button class="modal-close" onclick="closeNoticeModal()" aria-label="ปิดหน้าต่าง">&times;</button>
-      </div>
-      <h3 class="modal-title" id="modal-title">ขอใบเสร็จรับเงินค่าเช่า ทุกครั้ง</h3>
-      <p class="modal-body" id="modal-body">
-        หากท่านชำระเงินค่าเช่าแล้ว กรุณาขอใบเสร็จรับเงินทุกครั้งเพื่อใช้เป็นหลักฐานในการยืนยันการชำระเงิน หากมีข้อสงสัยสามารถติดต่อเจ้าหน้าที่ได้ทันที
-      </p>
-      <div class="modal-nav">
-        <div class="dots" id="modal-dots">
-          <span class="dot active"></span>
-          <span class="dot"></span>
-          <span class="dot"></span>
-        </div>
-        <button class="btn-secondary" style="width: auto; height: 2.875rem; padding: 0 1.125rem; font-size: 1rem;" onclick="nextNotice()">ประกาศถัดไป &rarr;</button>
-      </div>
+    <div class="note"><b>ขอบเขตและข้อจำกัดของการตรวจ</b>
+      <ul class="tight">
+        <li>อ่านโค้ดเชิงลึกในเส้นทางหลัก: เปิดแอป เข้าสู่ระบบ บิล แจ้งชำระ นัดชำระ แชต รับชำระ ใบเสร็จ รับบางส่วน และหน้าครอบ GitHub Pages ส่วนที่เหลือใช้การค้นรูปแบบในโค้ด</li>
+        <li>ส่วนที่ยังไม่ได้ตรวจเชิงลึก: ลอจิก LINE/Google ครบทุกกรณี หน้าตั้งค่าแอดมิน การส่งรูปในแชต การยกเลิกใบเสร็จ printer.js ข้อมูลเดโมและคู่มือ</li>
+        <li>ไม่ได้รันระบบกับข้อมูลจริง เวลาและผลดีที่คาดไว้เป็นการประเมินจากโครงสร้างโค้ด ควรวัดก่อนและหลังแก้ตามหัวข้อ “วิธีวัดผล” ในภาคผนวก</li>
+      </ul>
     </div>
   </div>
+</section>
 
-  <!-- User Guide Modal -->
-  <div class="modal-overlay" id="guide-modal" onclick="if(event.target === this) closeGuideModal()">
-    <div class="modal-box">
-      <div class="modal-header">
-        <span class="notice-badge" style="background-color: #DBEAFE; color: var(--primary);" data-th="คู่มือผู้ใช้งาน" data-en="User Guide">คู่มือผู้ใช้งาน</span>
-        <button class="modal-close" onclick="closeGuideModal()" aria-label="ปิดหน้าต่าง">&times;</button>
-      </div>
-      <h3 class="modal-title" data-th="วิธีเข้าใช้งานระบบสำหรับผู้เช่า" data-en="How to Sign In">วิธีเข้าใช้งานระบบสำหรับผู้เช่า</h3>
-      <div class="modal-body">
-        <div class="guide-step">
-          <div class="guide-step-title">1. ผู้เข้าใช้งานครั้งแรก</div>
-          <div class="guide-step-desc">กดปุ่ม <strong>"ลงทะเบียนครั้งแรก"</strong> ด้านล่าง เพื่อตั้งรหัสผ่านและผูกข้อมูลห้องพักของท่าน</div>
-        </div>
-        <div class="guide-step">
-          <div class="guide-step-title">2. ผู้ที่เคยลงทะเบียนแล้ว</div>
-          <div class="guide-step-desc">กรอก <strong>เลขห้อง</strong> (เช่น 12) และ <strong>รหัสผ่าน</strong> (เบอร์โทรศัพท์ที่ลงทะเบียนไว้) จากนั้นกดปุ่ม <strong>"เข้าสู่ระบบ"</strong></div>
-        </div>
-        <div class="guide-step" style="margin-bottom: 0;">
-          <div class="guide-step-title">3. ลืมรหัสผ่าน หรือติดปัญหา</div>
-          <div class="guide-step-desc">ติดต่อเจ้าหน้าที่ดูแลหอพักทาง <strong>Line ID: arapart</strong> เพื่อขอตั้งรหัสผ่านใหม่ได้ทันที</div>
-        </div>
-      </div>
-      <button type="button" class="btn-primary" style="height: 3.25rem; font-size: 1.125rem;" onclick="closeGuideModal()" data-th="เข้าใจแล้ว ปิดคู่มือ" data-en="Got it">เข้าใจแล้ว ปิดคู่มือ</button>
+<section id="arch">
+  <div class="wrap">
+    <h2>โครงสร้างระบบ</h2>
+    <p class="lead">ผู้ใช้เปิดหน้าครอบบน GitHub Pages ซึ่งฝัง Apps Script ของ Portal ไว้ใน iframe Portal อ่านข้อมูลจากระบบ ARapart เดิม และเขียนเฉพาะไฟล์ของตัวเอง</p>
+    <div class="arch" role="img" aria-label="แผนภาพโครงสร้างระบบ ผู้ใช้ผ่าน GitHub Pages ไป Apps Script แล้วอ่านเขียนชีต แคช ไดรฟ์ อีเมลและ LINE">
+      <svg viewBox="0 0 900 400" xmlns="http://www.w3.org/2000/svg">
+        <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor" style="color:var(--muted)"/></marker></defs>
+        <rect class="bx" x="10" y="150" width="150" height="100" rx="10"/>
+        <text x="85" y="182" text-anchor="middle" font-weight="700" font-size="15">มือถือผู้ใช้</text>
+        <text x="85" y="204" text-anchor="middle" class="sm">ผู้เช่า</text>
+        <text x="85" y="221" text-anchor="middle" class="sm">ผู้ดูแลหอพัก</text>
+        <text x="85" y="238" text-anchor="middle" class="sm">แอดมิน</text>
+
+        <rect class="bx" x="215" y="105" width="175" height="190" rx="10" style="stroke:var(--l-gh);stroke-width:2"/>
+        <text x="302" y="134" text-anchor="middle" font-weight="700" font-size="15">GitHub Pages</text>
+        <text x="302" y="153" text-anchor="middle" class="sm">หน้าครอบ (docs/)</text>
+        <text x="302" y="182" text-anchor="middle" class="sm">index.html + iframe</text>
+        <text x="302" y="200" text-anchor="middle" class="sm">sw.js (แคชหน้าครอบ)</text>
+        <text x="302" y="218" text-anchor="middle" class="sm">store.js (ใบเสร็จออฟไลน์)</text>
+        <text x="302" y="236" text-anchor="middle" class="sm">printer.js (บลูทูธ)</text>
+        <text x="302" y="254" text-anchor="middle" class="sm">ติดตั้งแอป / แชร์ไฟล์</text>
+        <text x="302" y="278" text-anchor="middle" class="sm">รับ postMessage จากใน iframe</text>
+
+        <rect class="bx" x="450" y="60" width="200" height="280" rx="10" style="stroke:var(--l-gas);stroke-width:2"/>
+        <text x="550" y="90" text-anchor="middle" font-weight="700" font-size="15">Apps Script Web App</text>
+        <text x="550" y="109" text-anchor="middle" class="sm">โปรเจกต์ Portal (แยกจากระบบเดิม)</text>
+        <text x="550" y="140" text-anchor="middle" class="sm">doGet: Index + Style +</text>
+        <text x="550" y="157" text-anchor="middle" class="sm">I18n + App (≈500 KB)</text>
+        <text x="550" y="186" text-anchor="middle" class="sm">portalApi: 45 คำสั่ง</text>
+        <text x="550" y="203" text-anchor="middle" class="sm">สาธารณะ 7 · ผู้เช่า 16</text>
+        <text x="550" y="220" text-anchor="middle" class="sm">ผู้ดูแล 6 · แอดมิน 16</text>
+        <text x="550" y="249" text-anchor="middle" class="sm">_withSession / _withAdmin</text>
+        <text x="550" y="266" text-anchor="middle" class="sm">ตรวจ token ทุกคำสั่ง</text>
+        <text x="550" y="295" text-anchor="middle" class="sm">LockService: งานเขียนสำคัญ</text>
+        <text x="550" y="312" text-anchor="middle" class="sm">ตัวตั้งเวลา: ส่งคิวอีเมล / 5 นาที</text>
+
+        <rect class="bx" x="710" y="10" width="180" height="62" rx="9" style="stroke:var(--l-ca);stroke-width:2"/>
+        <text x="800" y="36" text-anchor="middle" font-weight="700" font-size="14">CacheService</text>
+        <text x="800" y="55" text-anchor="middle" class="sm">แคช 15 วินาที – 6 ชั่วโมง</text>
+
+        <rect class="bx" x="710" y="86" width="180" height="62" rx="9" style="stroke:var(--l-sh);stroke-width:2"/>
+        <text x="800" y="112" text-anchor="middle" font-weight="700" font-size="14">ระบบ ARapart เดิม</text>
+        <text x="800" y="131" text-anchor="middle" class="sm">BASE + RENTAL (อ่านอย่างเดียว)</text>
+
+        <rect class="bx" x="710" y="162" width="180" height="76" rx="9" style="stroke:var(--l-sh);stroke-width:2"/>
+        <text x="800" y="188" text-anchor="middle" font-weight="700" font-size="14">ไฟล์ Portal (เขียนได้)</text>
+        <text x="800" y="207" text-anchor="middle" class="sm">แจ้งชำระ นัดชำระ แชต ใบเสร็จ</text>
+        <text x="800" y="224" text-anchor="middle" class="sm">รับบางส่วน ตั้งค่า log ผูกไลน์</text>
+
+        <rect class="bx" x="710" y="252" width="180" height="62" rx="9" style="stroke:var(--l-ex);stroke-width:2"/>
+        <text x="800" y="278" text-anchor="middle" font-weight="700" font-size="14">Google Drive</text>
+        <text x="800" y="297" text-anchor="middle" class="sm">รูป QR สลิป รูปในแชต</text>
+
+        <rect class="bx" x="710" y="328" width="180" height="62" rx="9" style="stroke:var(--l-ex);stroke-width:2"/>
+        <text x="800" y="354" text-anchor="middle" font-weight="700" font-size="14">LINE / Google / อีเมล</text>
+        <text x="800" y="373" text-anchor="middle" class="sm">ตรวจ ID token · แจ้งเจ้าของ</text>
+
+        <g class="ln" style="color:var(--muted)">
+          <line x1="160" y1="200" x2="213" y2="200" marker-end="url(#ar)"/>
+          <line x1="390" y1="200" x2="448" y2="200" marker-end="url(#ar)" marker-start="url(#ar)"/>
+          <path d="M650 110 L680 110 L680 41 L708 41" marker-end="url(#ar)"/>
+          <line x1="650" y1="120" x2="708" y2="117" marker-end="url(#ar)"/>
+          <line x1="650" y1="200" x2="708" y2="200" marker-end="url(#ar)" marker-start="url(#ar)"/>
+          <path d="M650 270 L680 270 L680 283 L708 283" marker-end="url(#ar)"/>
+          <path d="M650 300 L680 300 L680 359 L708 359" marker-end="url(#ar)"/>
+        </g>
+        <text x="418" y="190" text-anchor="middle" class="sm">iframe</text>
+      </svg>
+    </div>
+    <p class="lead" style="margin-top:10px">ข้อสังเกต: หน้าครอบบน GitHub Pages ไม่ได้ส่งข้อมูลธุรกิจเอง ทำหน้าที่ติดตั้งแอป เก็บใบเสร็จออฟไลน์ แชร์ไฟล์ และสั่งพิมพ์บลูทูธ ข้อมูลทั้งหมดผ่าน Apps Script</p>
+  </div>
+</section>
+
+<section id="flow">
+  <div class="wrap">
+    <h2>Program Flow</h2>
+    <p class="lead">เลือกหัวข้อเพื่อดูลำดับการทำงานของแต่ละส่วน สีของช่องบอกว่าขั้นนั้นทำงานที่ชั้นไหน ป้ายสีแดง/เหลือง/ฟ้าท้ายขั้นตอนคือผลตรวจที่เกี่ยวข้อง กดเพื่อกระโดดไปดูรายละเอียด</p>
+    <div class="tabs" id="flowTabs" role="tablist" aria-label="เลือกกระบวนการ"></div>
+    <div class="legend" id="legend"></div>
+    <div id="flowBox"></div>
+  </div>
+</section>
+
+<section id="find">
+  <div class="wrap">
+    <h2>ผลตรวจ</h2>
+    <p class="lead">แต่ละรายการระบุตำแหน่งในโค้ด ผลกระทบ วิธีแก้ และเฟสที่ควรทำ ระดับ “สูง” คือกระทบความเร็วหรือความถูกต้องที่ผู้ใช้เจอจริง “กลาง” คือเสี่ยงเมื่อข้อมูลโตหรือมีคนใช้พร้อมกัน “ต่ำ” คือความสะอาดของโค้ดและความเสี่ยงเล็กน้อย</p>
+    <div class="filters" id="filters"></div>
+    <p class="count" id="count"></p>
+    <div class="fl" id="fl"></div>
+  </div>
+</section>
+
+<section id="plan">
+  <div class="wrap">
+    <h2>แผนปรับปรุงแบ่งเป็นเฟส</h2>
+    <p class="lead">เรียงจากความเสี่ยงต่ำและเห็นผลเร็ว ไปสู่งานโครงสร้าง ทุกเฟสส่งมอบเป็นเวอร์ชันใหม่ของ Portal แยกกัน และทดสอบด้วยรายการเดียวกันก่อนใช้งานจริง (ดูหัวข้อ “รายการทดสอบหลังแก้” ในภาคผนวก)</p>
+    <div class="bar" id="phaseBar"></div>
+    <div id="phases"></div>
+  </div>
+</section>
+
+<section id="app">
+  <div class="wrap">
+    <h2>ภาคผนวก</h2>
+
+    <h3 style="margin:18px 0 8px">ค่าอายุแคชที่ตั้งไว้ในโค้ดตอนนี้</h3>
+    <div class="tw"><table>
+      <thead><tr><th>ข้อมูล</th><th>ค่าคงที่</th><th>อายุ</th><th>หมายเหตุ</th></tr></thead>
+      <tbody id="ttl"></tbody>
+    </table></div>
+
+    <h3 style="margin:22px 0 8px">ชีตที่ระบบใช้</h3>
+    <div class="grid2">
+      <div class="card"><b>ระบบ ARapart เดิม (อ่านอย่างเดียว)</b>
+        <ul class="tight"><li>ไฟล์ BASE: ข้อมูลห้อง, การรับเงิน, การแบ่งจ่าย, ผู้เช่าตามบิล</li><li>ไฟล์ RENTAL: ชีตรายเดือน เช่น “ธันวาคม 2569” (ใบแจ้งหนี้ แถว 9 เป็นต้นไป คอลัมน์ A–S)</li></ul></div>
+      <div class="card"><b>ไฟล์ Portal (อ่านและเขียน)</b>
+        <ul class="tight"><li>คำขอเปลี่ยนเบอร์, แจ้งการชำระเงิน, นัดชำระ, แชต</li><li>ยืนยันเดือนบิล, ตั้งค่า, ผูกไลน์, ลงทะเบียน</li><li>ใบเสร็จรับเงิน, รับบางส่วน, บันทึกการเข้าใช้</li></ul></div>
+    </div>
+
+    <h3 style="margin:22px 0 8px">รายการคำสั่งของ portalApi (45 คำสั่ง)</h3>
+    <div class="tw"><table>
+      <thead><tr><th>กลุ่ม</th><th>คำสั่ง</th></tr></thead>
+      <tbody>
+        <tr><td>สาธารณะ (7)</td><td><code>login, lineBind, forgot, guide, register, qrLogin, resume</code></td></tr>
+        <tr><td>ผู้เช่า (16)</td><td><code>bills, bill, myReceipt, profile, requestPhone, cancelRequest, report, cancelReport, payInfo, payQr, appoint, cancelAppoint, chatPoll, chatList, chatSend, chatImage</code></td></tr>
+        <tr><td>ผู้ดูแลหอพัก (6)</td><td><code>caretakerHome, caretakerBills, caretakerIssue, caretakerPartIssue, caretakerReceipt, caretakerVoid</code></td></tr>
+        <tr><td>แอดมิน (16)</td><td><code>adminLogin, adminRooms, adminPhone, adminSettings, adminSaveSettings, adminResetDocs, adminClearTour, adminBills, adminIssue, adminPartIssue, adminReceipt, adminVoid, adminQrReset, adminViewAs, adminRegData, adminRegText</code></td></tr>
+      </tbody>
+    </table></div>
+
+    <h3 style="margin:22px 0 8px">วิธีวัดผลก่อนและหลังแก้</h3>
+    <div class="card">
+      <ul class="tight">
+        <li><b>เวลาตอบของ backend</b> เพิ่มตัวจับเวลาใน <code>portalApi</code> บันทึก <code>action</code> กับจำนวนมิลลิวินาที และว่าแคชถูกใช้หรือไม่ ลงตัวนับในแคชหรือชีตแยก แล้วสรุป p50 และ p95 ต่อคำสั่ง (เริ่มจาก <code>login</code>, <code>bills</code>, <code>chatList</code>, <code>report</code>)</li>
+        <li><b>ขนาดหน้าเว็บ</b> เปิด Chrome DevTools แท็บ Network ดูขนาดเอกสาร Apps Script ก่อนและหลังย่อไฟล์ (ตั้งเป้า: ลดลงมากกว่าครึ่งหนึ่งเมื่อรวมการตัดคอมเมนต์ แยกโมดูลแอดมิน และแยกภาษา)</li>
+        <li><b>การถือ lock</b> ใน <code>_report</code>, <code>_appoint</code>, <code>_careIssue</code> บันทึกเวลาตั้งแต่ได้ lock จนปล่อย ตั้งเป้าให้เหลือเฉพาะการอ่านตรวจซ้ำและเขียนแถวเดียว</li>
+        <li><b>ทดสอบแคชเย็น</b> ล้างแคชด้วย <code>CacheService.getScriptCache().removeAll</code> หรือรอให้หมดอายุ แล้ววัด <code>login</code> หนึ่งครั้ง เพราะเป็นสถานการณ์ที่ผู้เช่าเจอบ่อยที่สุด</li>
+      </ul>
+    </div>
+
+    <h3 style="margin:22px 0 8px">รายการทดสอบหลังแก้ (ใช้ซ้ำทุกเฟส)</h3>
+    <div class="card">
+      <ul class="tight">
+        <li>เข้าสู่ระบบด้วยเลขห้อง + เบอร์ (ถูก, ผิด 5 ครั้งแล้วถูกล็อก), เข้าสู่ระบบด้วยอุปกรณ์ที่จดจำ, LINE, QR</li>
+        <li>เปิดหน้าบิล สลับเดือน กดรีเฟรช ตรวจสถานะ ชำระแล้ว / ชำระบางส่วน / ค้างชำระ ตรงกับระบบเดิม</li>
+        <li>แจ้งชำระมีสลิปและไม่มีสลิป, นัดชำระ, ยกเลิกทั้งสองอย่าง, ส่งซ้ำตอนเน็ตหลุด</li>
+        <li>แชต: ส่งข้อความ ส่งรูป จุดแดง ตอบจากฝั่งแอดมิน เปิดอ่านแล้วจุดแดงหาย</li>
+        <li>ผู้ดูแลหอพัก: รับชำระเต็ม รับบางส่วน ออกใบรับเงินชั่วคราว พิมพ์ซ้ำ ยกเลิก; แอดมิน: ออกใบเสร็จตัวจริงจากใบชั่วคราว</li>
+        <li>สองเครื่องรับชำระห้องเดียวกันพร้อมกัน ต้องได้ใบเดียว อีกเครื่องได้ใบเดิมกลับมา</li>
+        <li>เดือนใหม่ที่เพิ่งมีในระบบเดิมต้องขึ้นสถานะ “รอยืนยัน” แถวเดียว ไม่ซ้ำ</li>
+      </ul>
     </div>
   </div>
+</section>
 
-  <script>
-    const notices = [
-      {
-        tag: "การชำระเงิน",
-        title: "ขอใบเสร็จรับเงินค่าเช่า ทุกครั้ง",
-        body: "หากท่านชำระเงินค่าเช่าแล้ว กรุณาขอใบเสร็จรับเงินทุกครั้งเพื่อใช้เป็นหลักฐานในการยืนยันการชำระเงิน หากมีข้อสงสัยสามารถติดต่อเจ้าหน้าที่ได้ทันที"
-      },
-      {
-        tag: "แจ้งซ่อม",
-        title: "เวลาทำการแจ้งซ่อมบำรุง",
-        body: "สามารถแจ้งซ่อมผ่านระบบออนไลน์ได้ตลอด 24 ชั่วโมง ช่างจะเข้าดำเนินการตรวจสอบในช่วงเวลา 09:00 - 17:00 น. ของทุกวัน"
-      },
-      {
-        tag: "กฎระเบียบ",
-        title: "งดส่งเสียงดังหลังเวลา 22:00 น.",
-        body: "เพื่อความสงบสุขของส่วนรวม ขอความร่วมมือผู้เช่าทุกท่านงดใช้เสียงดังบริเวณทางเดินและภายในห้องพักหลังเวลา 22:00 น."
-      }
-    ];
+</main>
 
-    let currentNotice = 0;
+<footer>
+  <div class="wrap">
+    รายงานนี้จัดทำจากการอ่านซอร์สโค้ดเวอร์ชัน 1.96.4 เลขบรรทัดอ้างอิงตามไฟล์ในแพ็กเกจนั้น หากแก้ไขโค้ดแล้ว เลขบรรทัดจะเลื่อน ให้ค้นด้วยชื่อฟังก์ชันแทน
+  </div>
+</footer>
 
-    const fontScales = [15, 16, 18, 20];
-    let currentScaleIdx = 1;
+<script>
+(function(){
+"use strict";
 
-    function changeFontSize(step) {
-      currentScaleIdx = Math.min(Math.max(currentScaleIdx + step, 0), fontScales.length - 1);
-      document.documentElement.style.fontSize = fontScales[currentScaleIdx] + 'px';
-      document.getElementById('btn-font-dec').disabled = (currentScaleIdx === 0);
-      document.getElementById('btn-font-inc').disabled = (currentScaleIdx === fontScales.length - 1);
-    }
+/* ---------- ชั้นการทำงาน ---------- */
+var LAYERS={
+  br:{n:"เบราว์เซอร์ (App.html)",s:"BR",c:"var(--l-br)"},
+  gh:{n:"GitHub Pages (หน้าครอบ)",s:"GH",c:"var(--l-gh)"},
+  gas:{n:"Apps Script (Code.gs)",s:"AS",c:"var(--l-gas)"},
+  ca:{n:"แคช (CacheService)",s:"CA",c:"var(--l-ca)"},
+  sh:{n:"Google Sheets",s:"SH",c:"var(--l-sh)"},
+  ex:{n:"บริการภายนอก (Drive, LINE, Google, อีเมล)",s:"EX",c:"var(--l-ex)"}
+};
 
-    function openNoticeModal() {
-      renderNotice();
-      document.getElementById('notice-modal').classList.add('open');
-    }
+/* ---------- ผลตรวจ ---------- */
+var CAT={bug:"ข้อบกพร่อง",sec:"ความปลอดภัย",perf:"ความช้า",dup:"ความซ้ำซ้อน"};
+var SEV={hi:"สูง",md:"กลาง",lo:"ต่ำ"};
+var F=[
+/* ----- ข้อบกพร่อง ----- */
+{id:"B1",cat:"bug",sev:"md",ph:0,eff:"เล็ก",
+ t:"ชีต “ยืนยันเดือนบิล” อาจถูกเพิ่มแถวซ้ำทุกครั้งที่มีคนเปิดแอป เมื่อชื่อชีตเดือนไม่ตรงรูปแบบมาตรฐาน",
+ ref:["Code.gs:1237–1262 _confirmedMonths","Code.gs:334–346 _monthNames"],
+ what:"รายชื่อเดือนมาจากชื่อชีตจริง (เช่น “ธันวาคม  2569” เว้นวรรคสองที่ หรือ “ธันวาคม 2026” ปี ค.ศ.) แต่ตอนตรวจว่าเดือนนี้มีในชีตยืนยันแล้วหรือยัง ฝั่งชีตถูกแปลงรูปแบบด้วย _monthKey ส่วนชื่อที่เอาไปเทียบยังเป็นชื่อดิบ จึงเทียบไม่เคยตรงและเข้าสู่ขั้นเพิ่มแถว “รอยืนยัน” ใหม่ทุกครั้ง",
+ imp:"ชีตยืนยันโตเรื่อย ๆ เสียเวลาใน lock ทุกคำสั่งที่ผ่าน _collectBills และแคชสถานะยืนยัน (30 วินาที) ถูกข้ามเพราะเงื่อนไข seen ไม่ครบ เกิดเฉพาะเมื่อชื่อชีตเดือนผิดแบบ ถ้าตั้งชื่อตามมาตรฐานเสมอจะไม่เจอ",
+ fix:"เทียบด้วยค่าที่ผ่าน _monthKey ทั้งสองฝั่ง (แปลงรายชื่อเดือนก่อนเช็ก seen) เก็บชื่อดิบไว้ใช้อ่านชีตเดือน เพิ่มเพดานจำนวนแถวที่เพิ่มได้ต่อครั้งและบันทึกเตือนเมื่อเจอชื่อที่แปลงแล้วไม่ตรง"},
+{id:"B2",cat:"bug",sev:"md",ph:0,eff:"กลาง",
+ t:"เส้นทาง “อ่าน” ของแชตมีการเขียนชีตโดยไม่มี lock (ประทับเวลาและติ๊กอ่านแล้ว)",
+ ref:["Code.gs:1708–1716 _chatStamp","Code.gs:1779–1793 _chatUnreadAll","Code.gs:1812 _chatList"],
+ what:"ตอนผู้เช่าเช็กจุดแดงหรือเปิดแชต ระบบประทับเวลาให้ข้อความที่แอดมินพิมพ์เองในชีตแต่ไม่ใส่เวลา และติ๊กคอลัมน์ “ผู้เช่าอ่านแล้ว” โดยไม่ผ่าน LockService",
+ imp:"ถ้ามีหลายเครื่องหรือแอดมินแก้ชีตพร้อมกัน อาจประทับเวลาซ้ำหรือทับค่าที่แอดมินเพิ่งพิมพ์ ผลที่เห็นคือลำดับเวลาหรือสถานะอ่านผิดเป็นบางข้อความ",
+ fix:"ใช้ tryLock สั้น ๆ ห่อส่วนเขียน (ถ้าไม่ได้ lock ให้ข้ามรอบนี้ ไม่ต้องรอ) และเขียนเป็นชุดเดียว หรือย้ายงานประทับเวลาไปให้ตัวตั้งเวลาทำทุก 1–5 นาที"},
+{id:"B3",cat:"bug",sev:"lo",ph:1,eff:"เล็ก",
+ t:"รายละเอียดบิลคืนจากแคชก่อนตรวจว่าเดือนนั้นเจ้าของยืนยันแล้ว",
+ ref:["Code.gs:1122–1134 _billDetail"],
+ what:"ลำดับคือเช็กแคช inv_ ก่อน แล้วจึงเช็ก _confirmedMonths และผู้เช่าตามบิล",
+ imp:"ถ้าเจ้าของยกเลิกการยืนยันเดือนใดเดือนหนึ่ง ผู้เช่าที่เพิ่งเปิดดูอาจยังเห็นรายละเอียดได้อีกไม่เกิน 60 วินาที ความเสี่ยงต่ำและมีขอบเขตเวลาจำกัด",
+ fix:"เช็กสถานะยืนยันจากแคชสถานะยืนยัน (อายุ 30 วินาที) ก่อนคืนแคชรายละเอียด และเลิกอ่านทั้งชีต “ผู้เช่าตามบิล” ใน _snapMap ให้ใช้ข้อมูลชุดเดียวกับ _careBase (ดู P3)"},
+{id:"B4",cat:"bug",sev:"lo",ph:0,eff:"เล็ก",
+ t:"ความล้มเหลวของแคชและ log เงียบหมด ระบบช้าลงโดยไม่มีสัญญาณเตือน",
+ ref:["Code.gs:41–48 _cachePutBig (n > 60 return)","Code.gs:289, 1118, 1579 cache.put เมื่อเกิน 90,000 ตัวอักษรถูกข้าม","Code.gs:1165 _log catch เปล่า"],
+ what:"เมื่อข้อมูลที่จะแคชใหญ่เกินขีด (เช่น รายชื่อห้องเพิ่มขึ้น หรือรูป QR ใหญ่) ระบบข้ามการแคชโดยไม่แจ้ง และ _log ที่เขียนชีตไม่สำเร็จก็กลืนข้อผิดพลาด",
+ imp:"ถ้าแคชถูกข้ามอย่างเงียบ ทุกคำสั่งจะกลับไปอ่านชีตสดโดยที่เจ้าของไม่มีทางรู้ว่าทำไมช้าลงเมื่อมีห้องหรือข้อมูลมากขึ้น",
+ fix:"เพิ่ม console.warn และตัวนับในแคช/Properties เมื่อข้ามการแคช แล้วแสดงในหน้าตรวจสอบของแอดมิน (diagnose)"},
+{id:"B5",cat:"bug",sev:"lo",ph:0,eff:"เล็ก",
+ t:"หมายเลขเวอร์ชันและการเยื้องบรรทัดไม่ตรงกันในหลายไฟล์",
+ ref:["Code.gs:2 หัวไฟล์ระบุ v1.48.2 แต่ PORTAL_VERSION = 1.96.4","docs/store.js:2 ระบุ v1.40.0","Code.gs portalApi ส่วน case 'adminClearTour' เยื้องผิดระดับ"],
+ what:"เวอร์ชันถูกเขียนมือหลายที่ จึงเลื่อนไม่พร้อมกัน",
+ imp:"สับสนเวลาตรวจว่าไฟล์ไหนอัปเดตแล้ว ไม่กระทบการทำงาน",
+ fix:"ใช้ไฟล์ VERSION เป็นแหล่งเดียว แล้วฝังเข้าไฟล์ตอน build (ดูเฟส 4)"},
+{id:"B6",cat:"bug",sev:"lo",ph:2,eff:"เล็ก",
+ t:"ที่เก็บใบเสร็จออฟไลน์ไม่รับใบรับเงินบางส่วน (PAR-)",
+ ref:["docs/store.js:34 regex ^(REC|TMP)-"],
+ what:"ฟังก์ชัน put ปฏิเสธเลขเอกสารที่ไม่ขึ้นต้นด้วย REC หรือ TMP ซึ่งตรงกับก่อนมีใบรับเงินบางส่วนใน v1.96.0",
+ imp:"ถ้าต้องการพิมพ์ใบ PAR ตอนออฟไลน์จะไม่มีสำเนาในเครื่อง (ยืนยันก่อนว่า App.html ส่งใบ PAR ไปเก็บหรือไม่)",
+ fix:"เพิ่ม PAR ใน regex และใน SHELL/offline.html ถ้าต้องแสดงรายการ"},
+{id:"B7",cat:"bug",sev:"md",ph:0,eff:"เล็ก",
+ t:"คำสั่งแชตไม่มี timeout ถ้าเครือข่ายค้าง แชตจะไม่รีเฟรชอีกจนกว่าจะรีโหลด",
+ ref:["App.html:66 api(payload, ms) รองรับ timeout","App.html:2355 chatPoll ไม่ส่ง ms","App.html:2381–2398 loadChat ใช้ธง c.loading"],
+ what:"loadChat ตั้ง c.loading = true แล้วรอคำตอบ ถ้า google.script.run ไม่เรียก handler กลับ (เน็ตหลุดกลางทาง) ธงไม่ถูกเคลียร์ และรอบถัดไปจะ return ทันที",
+ imp:"ผู้เช่าเห็นแชตค้าง ไม่มีข้อความใหม่เข้า และจุดแดงไม่ขึ้น จนกว่าจะปิดเปิดแอป",
+ fix:"ส่ง ms (เช่น 20,000) ให้ call('chatList') และ call('chatPoll') แล้วเคลียร์ c.loading ในทุกกรณี รวมถึง timeout"},
 
-    function closeNoticeModal() {
-      document.getElementById('notice-modal').classList.remove('open');
-    }
+/* ----- ความปลอดภัย ----- */
+{id:"S1",cat:"sec",sev:"md",ph:3,eff:"กลาง",
+ t:"ล็อกการเข้าสู่ระบบแอดมินเป็นแบบรวมทั้งระบบ ใครก็ล็อกแอดมินออกได้ 15 นาที",
+ ref:["Code.gs:620–645 _adminLogin (adm_lock, adm_fail)"],
+ what:"ตัวนับรหัสผิดและล็อกใช้คีย์เดียวกันทุกคน ใส่ผิด 5 ครั้งจากใครก็ได้ ระบบล็อก 15 นาทีและส่งอีเมลแจ้งเจ้าของ",
+ imp:"ไม่ได้ทำให้คนนอกเข้าได้ แต่ทำให้เจ้าของเข้าไม่ได้ชั่วคราวในช่วงที่ต้องใช้ (เช่น วันรับชำระ) ส่วนการเดารหัสมีเพดานและหน่วง 700 ms อยู่แล้ว",
+ fix:"แยกตัวนับตามรหัสอุปกรณ์ที่แอดมินเคยเข้า (เก็บฝั่งเบราว์เซอร์) และให้เจ้าของปลดล็อกเองได้ด้วย Script property หรือเมนูใน editor เก็บการแจ้งเตือนอีเมลไว้ตามเดิม"},
+{id:"S2",cat:"sec",sev:"md",ph:3,eff:"กลาง",
+ t:"ล็อกต่อห้องถูกใช้กลั่นแกล้งได้ และการใส่เบอร์ผิดแต่ละครั้งอ่านชีตสด + เขียน log โดยไม่มีเพดานรวม",
+ ref:["Code.gs:488–506 _authRoomPhone","Code.gs:1165 _log (appendRow)"],
+ what:"เลขห้องรับได้ถึง 9999 แต่ละห้องลองผิดได้ 5 ครั้งต่อ 15 นาที ทุกครั้งที่ผิดเรียก _getRoom(room) แบบไม่ใช้แคช (อ่านชีตข้อมูลห้อง) แล้ว _log เขียนชีต",
+ imp:"คนกลั่นแกล้งล็อกห้องของผู้เช่าคนอื่นได้ และการยิงเลขห้องไล่ไปเรื่อย ๆ ทำให้ชีตข้อมูลห้องถูกอ่านและชีต log โตเร็ว",
+ fix:"เช็กห้องที่ไม่มีอยู่จริงจากแคชรายชื่อห้อง (อายุ 60 วินาทีก็พอสำหรับการปฏิเสธ) ใส่เพดานรวมทั้งระบบ (เช่น เกินจำนวนครั้งต่อนาทีให้หน่วงเพิ่ม) และอย่าเขียน log ทุกครั้งที่ผิด ให้รวมเป็นตัวนับแล้วเขียนเมื่อถึงล็อก"},
+{id:"S3",cat:"sec",sev:"lo",ph:3,eff:"เล็ก",
+ t:"แคชรายชื่อห้องเก็บเบอร์โทรเต็มแบบข้อความธรรมดา",
+ ref:["Code.gs:278–291 _roomList (rooms_, 60 วินาที)"],
+ what:"รายการห้องรวมเบอร์โทรถูกใส่ CacheService เพื่อใช้ตรวจ session ทุกคำสั่ง",
+ imp:"แคชเป็นของสคริปต์เองและหมดอายุเร็ว ความเสี่ยงต่ำ แต่เป็นข้อมูลส่วนบุคคลที่ไม่จำเป็นต้องเก็บเต็ม",
+ fix:"เก็บเฉพาะลายนิ้วมือเบอร์ (_fp หรือ HMAC) ที่ใช้เทียบ token และอ่านเบอร์เต็มสดเฉพาะตอน login กับตอนแอดมินขอดู"},
+{id:"S4",cat:"sec",sev:"lo",ph:3,eff:"เล็ก",
+ t:"หน้าครอบรับ postMessage จากทุกโดเมนย่อยของ google.com และ googleusercontent.com",
+ ref:["docs/index.html:170"],
+ what:"เงื่อนไขตรวจ origin กว้างกว่าที่จำเป็น Apps Script ของบัญชีอื่นก็ผ่านเงื่อนไขได้",
+ imp:"เพจอื่นที่เปิดหน้าครอบไว้ใน iframe ของตัวเองอาจสั่งให้เปิดหน้าต่างติดตั้ง แชร์ไฟล์ หรือเครื่องพิมพ์ได้ ผลกระทบจำกัดแค่การแสดงหน้าต่าง ไม่ใช่การอ่านข้อมูล",
+ fix:"ตรวจรูปแบบ origin จริงของ deployment ก่อน แล้วจำกัดเป็นรูปแบบเฉพาะ (เช่น *-script.googleusercontent.com) และให้หน้าครอบส่ง nonce ผ่านพารามิเตอร์ iframe เพื่อให้ฝั่งใน iframe แนบกลับมาทุกข้อความ"},
+{id:"S5",cat:"sec",sev:"lo",ph:3,eff:"เล็ก",
+ t:"โค้ดและตัวแปรโหมดเดโมอยู่ในโปรเจกต์ที่ใช้งานจริง",
+ ref:["apps-script/DemoData.gs (25 KB)","Code.gs:911–912 _demoMode, DEMO_LINE_UID","Code.gs:1062–1064 _boot ปุ่มจำลอง LINE"],
+ what:"ถ้า Script property DEMO_BACKUP ถูกตั้งค่าไว้ (เช่น ลืมคืนค่าหลังทดสอบ) หน้าเข้าสู่ระบบจะแสดงปุ่มจำลอง LINE",
+ imp:"ต้องมีค่า DEMO_BACKUP ก่อนจึงเกิดผล ความเสี่ยงต่ำถ้าตรวจการตั้งค่าเป็นประจำ",
+ fix:"เพิ่มรายการเช็กใน diagnose ว่า DEMO_BACKUP ต้องว่างในโปรดักชัน และพิจารณาแยก DemoData.gs ออกจากโปรเจกต์จริง"},
 
-    function openGuideModal() {
-      document.getElementById('guide-modal').classList.add('open');
-    }
+/* ----- ความช้า ----- */
+{id:"P1",cat:"perf",sev:"hi",ph:4,eff:"ใหญ่",
+ t:"หน้าเว็บประมาณ 500 KB ไม่ย่อ ส่งให้ผู้เช่าทุกครั้ง รวมโค้ดแอดมิน ผู้ดูแล ใบเสร็จ คู่มือ และ 3 ภาษา",
+ ref:["Index.html:14, 331–332 include Style, I18n, App","App.html 280 KB · I18n 99 KB · Style 97 KB · Index 38 KB"],
+ what:"เอกสารเดียวที่ Apps Script ส่งมามีรวมกันประมาณ 502 KB ในนั้นคอมเมนต์ใน App.html ราว 55 KB (19.7%) พจนานุกรมครบ 3 ภาษา และโค้ดของทุกบทบาท ผู้เช่าใช้เพียงส่วนน้อย",
+ imp:"มือถือเครือข่ายช้าต้องดาวน์โหลดและแยกวิเคราะห์ JavaScript ก้อนใหญ่ก่อนเห็นหน้าเข้าสู่ระบบ และ Apps Script เสิร์ฟเอกสารจากเซิร์ฟเวอร์ใหม่ทุกครั้ง (ไม่มีแคชถาวรของไฟล์)",
+ fix:"ตัดคอมเมนต์และช่องว่างตอน build (ลดราว 11% ทันที) โหลดเฉพาะภาษาที่เลือก แยกโมดูลแอดมิน ผู้ดูแล และใบเสร็จออกเป็นส่วนที่ขอผ่าน google.script.run เมื่อบทบาทนั้นเข้าสู่ระบบ และตัดฟอนต์น้ำหนักที่ไม่ใช้"},
+{id:"P2",cat:"perf",sev:"hi",ph:1,eff:"กลาง",
+ t:"แคชอายุสั้นมาก ผู้เช่าส่วนใหญ่เปิดวันละครั้ง จึงเจอเส้นทางอ่านชีตแบบเย็นเกือบทุกครั้ง",
+ ref:["Code.gs:30–38 ค่าอายุแคช","Code.gs:379–437 _collectBills","Code.gs:1094–1120 _bills","Code.gs:1921–1934 _monthInvoices"],
+ what:"ตอน login แนบหน้าแรกมาด้วย จึงรันครบ: ตรวจห้องสด, รายชื่อเดือน (getSheets), สถานะยืนยัน, ข้อมูลแจ้ง/นัดชำระ, ข้อมูลจาก 3 ชีตของระบบเดิม และชีตใบแจ้งหนี้ของเดือนที่ไม่มีรายการรับเงิน (ได้ถึง 12 ชีต) แคชแต่ละชั้นอยู่ 15–60 วินาที (รายชื่อเดือน 300 วินาที)",
+ imp:"คนแรกที่เปิดหลังเงียบไปสักพักรอนานที่สุด และตัวสคริปต์เองก็ต้องสตาร์ทเย็น (cold start) ด้วย ยิ่งตอนต้นเดือนที่ทุกคนเข้ามาดูบิลใหม่ ยิ่งมีหลายคนเจอพร้อมกัน",
+ fix:"ตั้งตัวตั้งเวลา warmCache ทุก 5 นาทีให้อ่านและแคชชุดข้อมูลหลัก (ห้อง ชื่อเดือน การรับเงิน ใบแจ้งหนี้เดือนปัจจุบัน) ขยายอายุแคชของข้อมูลที่เปลี่ยนช้าเป็นหลายนาทีถึงหลายชั่วโมง โดยล้างทันทีเมื่อ Portal เขียนเอง ส่วนข้อมูลที่ระบบเดิมแก้ ให้ตัวตั้งเวลารีเฟรชแทนการรอหมดอายุ"},
+{id:"P3",cat:"perf",sev:"hi",ph:1,eff:"กลาง",
+ t:"อ่านทั้งชีตแล้วกรองทีหลัง เวลาเพิ่มตามจำนวนเดือนที่สะสมในชีต",
+ ref:["Code.gs:258–263 _readSheet","Code.gs:2036–2058 _careBase","Code.gs:366–374 _snapMap (ไม่แคช)","Code.gs:1989–1994 _rcptRows, 2298–2303 _partRows"],
+ what:"ชีต การรับเงิน, การแบ่งจ่าย, ผู้เช่าตามบิล ถูกอ่านทุกแถวตั้งแต่เริ่มใช้งาน แล้วกรองเหลือ 12 เดือนล่าสุด _snapMap อ่านชีต ผู้เช่าตามบิล ทั้งชีตทุกครั้งที่เปิดรายละเอียดบิลและไม่มีแคช ส่วนชีตใบเสร็จอ่านทุกแถวตลอดอายุการใช้งาน",
+ imp:"ตอนนี้แถวยังไม่มาก (ประมาณจำนวนห้อง × จำนวนเดือน) แต่เวลาอ่านเพิ่มเป็นเส้นตรงตามปีที่ใช้งาน",
+ fix:"อ่านเฉพาะช่วงท้ายชีต (ตรวจเดือนของแถวท้าย แล้วถอยหลังจนครบ 12 เดือน บวกส่วนเผื่อ) ให้ _billDetail ใช้ข้อมูลของ _careBase แทน _snapMap และแยกชีตใบเสร็จเป็นรายปีหรือเก็บย้อนหลังที่ใช้บ่อยเท่านั้น"},
+{id:"P4",cat:"perf",sev:"hi",ph:0,eff:"กลาง",
+ t:"แชตเขียนชีตทีละเซลล์ ได้ถึง 200 ครั้งต่อการเปิดแชต และ 20 ครั้งต่อการเช็กจุดแดง",
+ ref:["Code.gs:1812 mark.slice(0, 200).forEach … setValue","Code.gs:1789 ประทับเวลาทีละเซลล์ (k < 20)"],
+ what:"ติ๊ก “ผู้เช่าอ่านแล้ว” ใช้ getRange(n, 10).setValue() ต่อข้อความ และประทับเวลาก็เขียนทีละเซลล์ แต่ละการเรียกชีตใช้เวลาหลายสิบถึงร้อยมิลลิวินาที",
+ imp:"ผู้เช่าที่มีข้อความจากแอดมินค้างหลายข้อความจะรอนานตอนเปิดแชตครั้งแรก",
+ fix:"ใช้ getRangeList(...).setValue() หรือเขียนช่วงต่อเนื่องด้วย setValues หรือเปลี่ยนวิธีเก็บ: บันทึก “แถวล่าสุดที่ผู้เช่าอ่าน” ห้องละ 1 ค่าแทนการติ๊กทีละข้อความ"},
+{id:"P5",cat:"perf",sev:"hi",ph:0,eff:"กลาง",
+ t:"แจ้งชำระและนัดชำระถือ lock ทั้งสคริปต์ขณะอัปโหลดสลิป ส่งอีเมล และเขียน log",
+ ref:["Code.gs:1396–1419 _report (_saveSlip ที่ 1404, _log 1413, _mailOwner 1414)","Code.gs:1487–1505 _appoint (_log, _mailOwner ภายใน lock)","เทียบกับ Code.gs:2144–2216 _careIssue ที่ส่งอีเมลหลังปล่อย lock"],
+ what:"ในช่วงที่ถือ lock _report สร้างไฟล์ใน Drive (ค้นหาและสร้างโฟลเดอร์ย่อย 2 ชั้นด้วย) แล้วส่งอีเมลด้วย MailApp (ราว 0.5–2 วินาทีตามที่โค้ดเองระบุไว้) ส่วน _careIssue ซึ่งทำงานเดียวกันได้ออกแบบให้ส่งอีเมลหลังปล่อย lock อยู่แล้ว",
+ imp:"lock เป็นของทั้งสคริปต์ ผู้ดูแลที่กำลังรับชำระต้องรอผู้เช่าที่กำลังแจ้งชำระ และรอได้ไม่เกิน 15 วินาทีก่อนขึ้น “ระบบไม่ว่าง กรุณาลองใหม่” เสี่ยงมากช่วงต้นเดือนที่หลายคนแจ้งพร้อมกัน",
+ fix:"ในล็อกเหลือแค่ตรวจซ้ำ + เขียนแถวเดียว ย้ายอัปโหลดสลิป (ทำก่อนเข้า lock แล้วลบไฟล์ถ้าบันทึกไม่สำเร็จ) และย้ายอีเมลกับ log ไปหลังปล่อย lock เหมือน _careIssue (ใช้ _mailOwnerLater ที่มีอยู่แล้ว)"},
+{id:"P6",cat:"perf",sev:"md",ph:1,eff:"กลาง",
+ t:"โพลล์แชตถี่และอ่าน 600 แถวทุกครั้ง ไม่มีการถอยเมื่อไม่มีอะไรเปลี่ยน",
+ ref:["App.html:2342–2352 chatTick (8 วินาทีในแท็บแชต, 45 วินาทีที่อื่น)","Code.gs:95 CHAT_WINDOW = 600","Code.gs:1795–1815 _chatPoll, _chatList"],
+ what:"ทุกรอบเป็นคำสั่งหนึ่งครั้งที่ต้องตรวจ token ตรวจโหมดปิดปรับปรุง ตรวจคำขอเปลี่ยนเบอร์ แล้วอ่านแถวท้ายชีตแชตสูงสุด 600 แถว (จุดแดงใช้แคชร่วม 15 วินาที แต่ chatList อ่านสดต่อห้อง) หน้าจอที่ซ่อนอยู่หยุดโพลล์แล้ว ซึ่งดี",
+ imp:"ผู้เช่า 36 ห้องที่เปิดแอปค้างไว้ทั้งหมดเท่ากับ ~48 คำสั่งต่อนาทีจากการโพลล์จุดแดงอย่างเดียว (ประมาณจากรอบ 45 วินาที) ไปแย่งเวลาประมวลผลกับงานรับชำระ",
+ fix:"ให้เซิร์ฟเวอร์ตอบ “ไม่มีอะไรใหม่” พร้อมเลขแถวล่าสุดที่เห็น แล้วฝั่งเบราว์เซอร์ถอยรอบเป็น 90–120 วินาทีเมื่อไม่มีการเคลื่อนไหว ในแท็บแชตปรับเป็น 12–15 วินาที และใช้พารามิเตอร์ since ให้ chatList อ่านเฉพาะแถวใหม่"},
+{id:"P7",cat:"perf",sev:"md",ph:1,eff:"เล็ก",
+ t:"รูป QR ชำระเงินได้ถึง 3 MB (≈ 4 MB เมื่อเข้ารหัส base64) และถูกดึงใหม่ทุกครั้งที่เปิดแอป",
+ ref:["Code.gs:1590–1606 _qrData (จำกัด 3 MB, แคช 6 ชม.)","App.html:1949–1959 fetchQr เก็บแค่ในหน่วยความจำ"],
+ what:"ฝั่งเซิร์ฟเวอร์แคชได้ แต่ทุกการเปิดแอปใหม่ต้องส่งรูปทั้งก้อนผ่าน google.script.run อีกครั้ง และมีการโหลดล่วงหน้าตอนว่าง",
+ imp:"เปลืองดาต้ามือถือผู้เช่าและแย่งแบนด์วิดท์กับข้อมูลบิลที่สำคัญกว่า",
+ fix:"จำกัดขนาดไฟล์ที่ยอมรับเหลือประมาณ 300 KB (แจ้งเจ้าของให้ย่อรูปก่อนอัปโหลด) หรือเก็บ QR เป็นไฟล์ในโฟลเดอร์ docs/ ของ GitHub Pages ให้เบราว์เซอร์แคชเอง และให้เก็บสำเนาใน IndexedDB พร้อมแฮชของรูป"},
+{id:"P8",cat:"perf",sev:"md",ph:3,eff:"กลาง",
+ t:"เขียน log ลงชีตในเส้นทางหลักทุกครั้ง และชีต log โตไม่จำกัด",
+ ref:["Code.gs:1165 _log (appendRow)","เรียก _log 32 จุด เช่น login สำเร็จและไม่สำเร็จ, _adminRooms:661","Code.gs:135–136 LOG_SHOW, LOG_KEEP_DAYS (ล้างด้วยปุ่มเท่านั้น)"],
+ what:"ทุกการเข้าสู่ระบบ ผิด ถูก และเปิดรายชื่อผู้เช่าของแอดมินต่อท้ายชีตหนึ่งแถว การล้างทำได้ด้วยปุ่มของแอดมินเอง",
+ imp:"เพิ่มเวลาตอบของ login เล็กน้อยทุกครั้ง และชีตโตตามการใช้งานจนวันหนึ่งต้องมีคนจำได้ว่าต้องกดล้าง",
+ fix:"พักเหตุการณ์ใน Properties/แคชเป็นลิสต์สั้น แล้วให้ตัวตั้งเวลาเขียนเป็นก้อนเดียวทุก 5 นาที และให้ตัวตั้งเวลาตัดแถวที่เก่ากว่า LOG_KEEP_DAYS เองทุกวัน"},
+{id:"P9",cat:"perf",sev:"md",ph:2,eff:"เล็ก",
+ t:"รับบางส่วนอ่านก้อน JSON ของทุกแถว และแยก JSON ทีละแถวใน lock เพื่อหา rid",
+ ref:["Code.gs:2298–2303 _partRows (อ่านคอลัมน์ A–M)","Code.gs:2341–2347 _carePartIssue"],
+ what:"คอมเมนต์ของ _rcptRows บอกว่าตั้งใจไม่อ่านคอลัมน์ JSON แต่ _partRows อ่านครบ A–M และ _carePartIssue ไล่ JSON.parse ทุกแถวที่ใช้งานอยู่เพื่อเทียบ rid",
+ imp:"ช้าลงตามจำนวนใบรับบางส่วน และเป็นเวลาที่ถือ lock",
+ fix:"เพิ่มคอลัมน์ rid แยก (หรือเก็บ rid ต่อท้ายเลขที่) อ่านเฉพาะ A–L และอ่าน JSON เฉพาะแถวที่ตรงเท่านั้น"},
+{id:"P10",cat:"perf",sev:"lo",ph:1,eff:"เล็ก",
+ t:"ทุกครั้งที่อัปโหลดสลิป ค้นโฟลเดอร์ใน Drive ใหม่สองชั้น",
+ ref:["Code.gs:1641–1672 _slipRoot, _subFolder, _saveSlip"],
+ what:"ใช้ getFoldersByName ตามชื่อห้อง แล้วตามชื่อเดือน ทุกครั้งที่ส่งสลิป ฝั่งเบราว์เซอร์บีบรูปแล้ว (ไม่เกินราว 900,000 ตัวอักษร ที่ App.html:2160–2161) ถือว่าดี",
+ imp:"เพิ่มเวลาหลายร้อยมิลลิวินาทีต่อการแจ้งชำระ ซึ่งตอนนี้ยังอยู่ใน lock (ดู P5)",
+ fix:"เก็บ ID โฟลเดอร์ห้องและเดือนไว้ในแคชหรือ Properties แล้วใช้ getFolderById"},
 
-    function closeGuideModal() {
-      document.getElementById('guide-modal').classList.remove('open');
-    }
+/* ----- ซ้ำซ้อน ----- */
+{id:"R1",cat:"dup",sev:"md",ph:2,eff:"กลาง",
+ t:"_careIssue และ _carePartIssue ซ้ำกันเกือบทั้งโครง",
+ ref:["Code.gs:2144–2216 _careIssue","Code.gs:2323–2380 _carePartIssue"],
+ what:"ตรวจเดือนและสิทธิ์ ตรวจเลขห้อง ตรวจช่องทางและวันที่ชำระ ขอ lock เปิดชีตแล้วอ่านสด สร้างเลขที่ เขียนแถว ล้างแคช แล้วส่ง log และอีเมลตอนท้าย ล้วนเขียนแยกสองชุด",
+ imp:"แก้กฎข้อหนึ่ง (เช่น วันที่ชำระต้องไม่เกินวันนี้) ต้องแก้ 2 ที่ มีโอกาสลืมและทำให้พฤติกรรมสองทางไม่ตรงกัน",
+ fix:"แยกฟังก์ชันตรวจอินพุตร่วม (_payInput) และตัวห่อ lock พร้อมลำดับ “ปล่อย lock แล้วค่อย log/อีเมล” (_withIssueLock) แล้วให้ทั้งสองฟังก์ชันเหลือเฉพาะลอจิกคำนวณยอดและเลขเอกสารของตัวเอง"},
+{id:"R2",cat:"dup",sev:"lo",ph:2,eff:"เล็ก",
+ t:"คำสั่งของแอดมินและผู้ดูแลหอพักแมปไปฟังก์ชันเดียวกันด้วย case ที่เขียนแยก",
+ ref:["Code.gs:206–215 adminBills/Issue/Receipt/Void/PartIssue คู่กับ caretaker…"],
+ what:"5 คู่คำสั่งเรียกฟังก์ชันเดียวกัน ต่างกันแค่ตัวตน (ADMIN_RI กับ session) และตัวห่อ (_withAdmin กับ _withSession + _careOnly)",
+ imp:"เพิ่มคำสั่งใหม่ต้องเพิ่ม 2 case และมีโอกาสลืมฝั่งใดฝั่งหนึ่ง",
+ fix:"ทำตารางเส้นทาง (ชื่อคำสั่ง → ฟังก์ชัน, บทบาทที่เรียกได้) แล้วให้ portalApi วนตรวจสิทธิ์จากตารางเดียว"},
+{id:"R3",cat:"dup",sev:"lo",ph:2,eff:"กลาง",
+ t:"รูปแบบ “เปิดชีต อ่านทุกแถว แปลงเป็นอ็อบเจ็กต์” เขียนซ้ำหลายสิบที่",
+ ref:["Code.gs:1265 _myRequests","1359 _sharedReports","1459 _sharedAppointments","1731 _phoneTodoRooms","1400, 1491 อ่านทั้งชีตซ้ำใน lock เพื่อเช็กรายการรอตรวจสอบ","getRange ทั้งไฟล์ 112 จุด"],
+ what:"แต่ละที่คำนวณ getLastRow แล้ว getRange(2, 1, last-1, n).getValues() เอง บางที่แคช บางที่ไม่",
+ imp:"ปรับกลยุทธ์การอ่าน (เช่น อ่านเฉพาะท้ายชีต) ต้องไล่แก้หลายจุด และการอ่านซ้ำใน lock ทำให้ P5 แย่ลง",
+ fix:"สร้างตัวช่วยอ่านชีตกลาง _tableRows(name, headers, {tail, memo}) ที่แคชในหน่วยความจำต่อคำสั่ง รองรับอ่านเฉพาะท้ายชีต และใช้ในทุกจุด"},
+{id:"R4",cat:"dup",sev:"md",ph:2,eff:"กลาง",
+ t:"โค้ดแคชแบบเดียวกันเขียนซ้ำ 12 จุดขึ้นไป พร้อมความไม่สม่ำเสมอ",
+ ref:["_roomList 278","_monthNames 334","_confirmedMonths 1237","_bills 1094","_billDetail 1122","_cfgMap 1569","_qrData 1590","_rcptActiveAll 1995","_careMonths 2012","_careMonthData 2059","_sharedGet 1345"],
+ what:"โครง try { cache.get → JSON.parse } … cache.put(key, JSON.stringify, sec) พร้อมเงื่อนไขขนาด 90,000 ซ้ำกันทุกที่ ส่วนท้ายของคีย์ใช้ slice(-6) บ้าง slice(-8) บ้าง และบางที่ข้ามการแคชเงียบ ๆ (B4)",
+ imp:"ปรับ TTL หรือเพิ่มระบบเตือน (B4) ต้องแก้ทุกจุด และคีย์ที่ไม่สม่ำเสมอเสี่ยงชนกันหรือล้างไม่หมด",
+ fix:"ทำ _cached(key, sec, build, {big, ttlName}) ตัวเดียว ซึ่งเป็นที่เดียวที่รู้เรื่องขนาด ชิ้นส่วน คีย์ และการเตือน แล้วทยอยย้ายทีละฟังก์ชัน"},
+{id:"R5",cat:"dup",sev:"md",ph:2,eff:"กลาง",
+ t:"ชุดฟังก์ชันใบเสร็จและใบรับบางส่วนเป็นสำเนาของกันและกัน",
+ ref:["_rcptRows 1989 ↔ _partRows 2298","_rcptActiveAll 1995 ↔ _partActiveAll 2304","_rcptFind 2246 ↔ _partFind 2315","_careReceipt 2254 ↔ _carePartReceipt 2382","_careVoid 2267 ↔ _carePartVoid 2392"],
+ what:"5 คู่ที่ต่างกันแค่ชื่อชีต หัวตาราง ชนิดเอกสาร และจำนวนคอลัมน์",
+ imp:"บั๊กที่แก้ฝั่งใบเสร็จ (เช่น กันซ้ำ หรือ การล้างแคช) ต้องไปแก้ใบรับบางส่วนด้วยเสมอ",
+ fix:"ทำตัวจัดการเอกสารแบบกำหนดค่าได้ (ชีต, หัวตาราง, คำนำหน้า, จำนวนคอลัมน์) แล้วสร้างสองชนิดจากตัวเดียวกัน"},
+{id:"R6",cat:"dup",sev:"lo",ph:2,eff:"เล็ก",
+ t:"ฝั่งเบราว์เซอร์มีตัวรับ postMessage 5 ตัว ตรวจ origin แยกกันเอง และมี 2 จุดที่ส่งด้วย '*'",
+ ref:["App.html:553, 1242, 1244, 1267, 1271","App.html:2869, 2874 postMessage(..., '*')"],
+ what:"แต่ละตัวเช็ก e.origin === BOOT.pageOrigin เองคนละที่ ส่วนที่ส่งขึ้นหน้าครอบด้วย '*' ส่งแค่ชื่อแบรนด์กับภาษา ซึ่งไม่ใช่ข้อมูลลับ",
+ imp:"เพิ่มชนิดข้อความใหม่แล้วลืมเช็ก origin ได้ง่าย",
+ fix:"รวมเป็นตัวรับเดียวที่ตรวจ origin แล้วกระจายตามชนิดข้อความ และส่งขึ้นหน้าครอบด้วย pageOrigin ที่ตั้งไว้เสมอ"},
+{id:"R7",cat:"dup",sev:"lo",ph:4,eff:"เล็ก",
+ t:"ประวัติเวอร์ชันในคอมเมนต์ซ้ำกับ CHANGELOG และหนักถึง 30% ของ Code.gs",
+ ref:["Code.gs ~77 KB เป็นคอมเมนต์ (30.5%)","App.html ~55 KB เป็นคอมเมนต์ (19.7%) ถูกส่งถึงเบราว์เซอร์","CHANGELOG.md 221 KB"],
+ what:"แท็ก [vX.Y.Z] พร้อมเหตุผลยาว ๆ แทรกอยู่ท้ายบรรทัดจำนวนมาก ข้อมูลเดียวกันมีใน CHANGELOG แล้ว",
+ imp:"อ่านโค้ดยากขึ้น และฝั่งเบราว์เซอร์เสียแบนด์วิดท์ให้คอมเมนต์ (ดู P1)",
+ fix:"ย้ายเหตุผลระดับประวัติไปไว้ CHANGELOG เก็บเฉพาะคอมเมนต์อธิบายเหตุผลที่โค้ดไม่บอกเอง และให้ขั้นตอน build ตัดคอมเมนต์ก่อนส่งให้เบราว์เซอร์"}
+];
 
-    function nextNotice() {
-      currentNotice = (currentNotice + 1) % notices.length;
-      renderNotice();
-    }
+/* ---------- Program Flow ---------- */
+var FLOWS=[
+{id:"boot",t:"เปิดแอป",intro:"จากการแตะไอคอนบนมือถือ จนเห็นหน้าเข้าสู่ระบบ",steps:[
+ {l:"gh",t:"เปิดหน้าครอบ",d:"โหลด index.html และ config.js (APP_URL ต้องสดเสมอ ไม่แคช) ลงทะเบียน service worker ที่เปิดหน้าครอบจากเครือข่ายก่อน ถ้าช้ากว่า 3.5 วินาทีและมีแคชจะใช้แคชทันที",ref:"docs/index.html:197 · docs/sw.js:7–17"},
+ {l:"gh",t:"สร้าง iframe ไปยัง Apps Script",d:"แสดง splash จนกว่า iframe โหลดเสร็จ ตั้งตัวกันค้าง 20 วินาที ถ้าออฟไลน์เปิดหน้า “ใบเสร็จในเครื่อง”",ref:"docs/index.html:204–221"},
+ {l:"gas",t:"doGet เริ่มทำงาน",d:"อ่าน Script Properties ครั้งเดียวทั้งคำสั่ง (_propsBegin) แล้วเรียก _boot",ref:"Code.gs:143–153, 247"},
+ {l:"ca",t:"อ่านการตั้งค่า",d:"_cfgMap จากแคช 60 วินาที ถ้าไม่มีอ่านชีต “ตั้งค่า” ได้ภาษาที่เปิด ประกาศ ช่องทางชำระ ข้อความปิดปรับปรุง",ref:"Code.gs:1569–1583",fx:["P2"]},
+ {l:"gas",t:"ตรวจโหมดปิดปรับปรุง",d:"ตั้งค่า MAINT_MODE เป็น “ปิดปรับปรุง” หรือไม่",ref:"Code.gs:166–177",br:[["ใช่","ส่งข้อความปิดปรับปรุงทันที ไม่ตรวจ LINE/Google ผู้ใช้เข้าสู่ระบบไม่ได้ ยกเว้นแอดมิน"],["ไม่","ทำต่อ"]]},
+ {l:"ex",t:"ตรวจโทเคน LINE / Google (ถ้ามี)",d:"เมื่อมีพารามิเตอร์ lt หรือ gt ระบบตรวจ ID token กับผู้ให้บริการด้วย UrlFetch ใช้ได้ครั้งเดียว",ref:"Code.gs:1035–1078",br:[["ผูกแล้ว","สร้าง session ให้ทันที"],["ยังไม่ผูก","ออก bind token ให้ผูกด้วยเลขห้อง + เบอร์"]]},
+ {l:"gas",t:"ประกอบหน้าเว็บ",d:"ฝัง __BOOT (JSON) ลงหน้า แล้วรวม Style + I18n + App เข้า Index เป็นเอกสารเดียว (≈500 KB) ส่งให้เบราว์เซอร์",ref:"Index.html:330–332",fx:["P1"]},
+ {l:"br",t:"App.html เริ่มทำงาน",d:"ตั้งขนาดตัวอักษรจากเครื่อง โหลดฟอนต์แบบไม่บล็อก ตรวจโทเคน “จดจำอุปกรณ์” ถ้ามีจะเข้าอัตโนมัติ (resume) ถ้าไม่มีแสดงหน้าเข้าสู่ระบบ",ref:"Index.html:5–13 · App.html:179–186"}
+]},
+{id:"login",t:"เข้าสู่ระบบ",intro:"เลขห้อง + เบอร์ เป็นเส้นทางหลัก LINE, Google, QR และอุปกรณ์ที่จดจำใช้ session แบบเดียวกัน",steps:[
+ {l:"br",t:"ผู้ใช้กรอกเลขห้องและเบอร์",d:"เลือก “จดจำอุปกรณ์นี้” ได้ แล้วส่ง login พร้อมขอข้อมูลหน้าแรก (home) มาในคำตอบเดียว",ref:"App.html call('login')"},
+ {l:"gas",t:"portalApi รับคำสั่ง",d:"แปลง JSON ตรวจโหมดปิดปรับปรุง แล้วเข้า switch ของคำสั่ง",ref:"Code.gs:179–245"},
+ {l:"ca",t:"ตรวจว่าห้องถูกล็อกหรือไม่",d:"เช็กคีย์ lock_ห้อง ถ้าล็อกอยู่ตอบทันที",ref:"Code.gs:488–497",fx:["S2"]},
+ {l:"sh",t:"อ่านข้อมูลห้องสด",d:"อ่านชีต “ข้อมูลห้อง” ของระบบเดิมโดยไม่ใช้แคช แล้วเทียบเบอร์ด้วยการเทียบเวลาคงที่",ref:"Code.gs:278–300, 447",fx:["S2"],br:[["ผิด","ตัวนับ fail_ +1 ครบ 5 ครั้งล็อก 15 นาที เขียน log"],["ถูก","ล้างตัวนับ ทำต่อ"]]},
+ {l:"gas",t:"ออก token",d:"token เซ็น HMAC อายุ 2 ชั่วโมง ผูกกับลายนิ้วมือของเบอร์ปัจจุบัน ถ้าจดจำอุปกรณ์ออก device token อายุ 30 วัน (ใช้แลก session เท่านั้น)",ref:"Code.gs:449–452, 508–512, 538–565"},
+ {l:"gas",t:"แนบหน้าแรกมากับคำตอบ",d:"ผู้เช่า: _bills (ดูหัวข้อ “ดูบิล”) ผู้ดูแลหอพัก: _careBills ผู้ดูแลห้องไม่อ่านชีตบิลของผู้เช่า",ref:"Code.gs:521–536",fx:["P2"]},
+ {l:"br",t:"เก็บ session และแสดงหน้าหลัก",d:"token เก็บใน sessionStorage โทเคนอุปกรณ์เก็บใน localStorage แล้วเริ่มโพลล์จุดแดงของแชต",ref:"App.html:162–186"},
+ {l:"gas",t:"ทุกคำสั่งหลังจากนี้",d:"_withSession ตรวจลายเซ็น วันหมดอายุ ว่าห้องยังมีผู้เช่า และเบอร์ยังตรงกับล่าสุด จากนั้นตรวจโหมดปิดปรับปรุงและสิทธิ์ตามบทบาท",ref:"Code.gs:455–486",br:[["ผู้เช่า","ใช้คำสั่งฝั่งผู้เช่าทั้งหมด"],["ผู้ดูแลหอพัก","ใช้ได้เฉพาะ caretaker* (CARETAKER_OK)"],["แอดมินดูแบบผู้เช่า","อ่านอย่างเดียว (VIEW_OK)"]]},
+ {l:"gas",t:"เข้าสู่ระบบแอดมิน",d:"ตรวจรหัสด้วยแฮช 1,000 รอบ หรือทางลัดลายเซ็นในแคช 6 ชั่วโมง ออก token แอดมินอายุ 15 นาที ส่งอีเมลแจ้งเจ้าของ (เข้าคิวถ้าเปิดโหมดคิว)",ref:"Code.gs:579–651",fx:["S1"],br:[["ผิด 5 ครั้ง","ล็อกทั้งระบบ 15 นาที และส่งอีเมลทันที"]]}
+]},
+{id:"bills",t:"ดูบิล",intro:"หน้าหลักของผู้เช่า ใช้แคชหลายชั้น กดปุ่มรีเฟรช (fresh) ข้ามทั้งหมด",steps:[
+ {l:"br",t:"เรียก bills",d:"ตอน login แนบมาแล้วจึงไม่ต้องเรียกซ้ำ เมื่อกดรีเฟรชส่ง fresh = true",ref:"App.html call('bills')"},
+ {l:"ca",t:"แคชผลบิลของห้อง",d:"คีย์ผูกกับลายนิ้วมือเบอร์ อายุ 45 วินาที แจ้งชำระ นัดชำระ หรือยกเลิกจะล้างทันที",ref:"Code.gs:1083, 1094–1120",br:[["พบแคช","แนบช่องทางชำระแล้วตอบ"],["ไม่พบ","ไปขั้นรวบรวมบิล"]],fx:["P2"]},
+ {l:"sh",t:"รายชื่อเดือนและสถานะยืนยัน",d:"รายชื่อเดือนจาก getSheets ของไฟล์ตารางเช่า (แคช 300 วินาที) แล้วเช็กชีต “ยืนยันเดือนบิล” เดือนไหนเจ้าของยังไม่ยืนยันผู้เช่าไม่เห็น เดือนใหม่ถูกเพิ่มเป็น “รอยืนยัน” อัตโนมัติ",ref:"Code.gs:334–347, 1237–1262",fx:["B1"]},
+ {l:"sh",t:"ข้อมูลที่ทุกห้องใช้ร่วมกัน",d:"แจ้งชำระและนัดชำระอ่านชีตครั้งเดียวแล้วแบ่งตามห้อง (แคช 15 วินาที) ข้อมูลระบบเดิม 3 ชีตอ่านครั้งเดียวแล้วแบ่งตามเดือน (แคช 45 วินาที)",ref:"Code.gs:1344–1371, 1459–1471, 2036–2058",fx:["P3"]},
+ {l:"gas",t:"คัดและคำนวณแต่ละเดือน",d:"ย้อนหลัง 12 เดือน ข้ามเดือนที่ยังไม่ยืนยัน เดือนของผู้เช่าคนเก่า และเดือนเก่าที่ไม่มีรายการรับเงินและไม่ใช่ 3 เดือนล่าสุด หายอดจากระบบเดิม ถ้าไม่มีใช้ใบแจ้งหนี้ ถ้าไม่มีอีกใช้ค่าห้องพื้นฐาน แล้วตัดสถานะ ชำระแล้ว ชำระบางส่วน ค้างชำระ รอชำระ",ref:"Code.gs:379–437",br:[["รับเงินแล้ว","paid ใช้ยอดรับจริงและวันที่จริง"],["มีแบ่งจ่าย","partial คงเหลือ = ยอด − แบ่งจ่าย"],["เลยกำหนด","overdue นับจากวันที่ DUE_DAY ของเดือนถัดไป"]]},
+ {l:"sh",t:"ใบแจ้งหนี้ของเดือนที่ต้องใช้",d:"อ่านชีตรายเดือนทั้งชีตครั้งเดียวแล้วแคชร่วมทุกห้อง (45 วินาที) เดือนที่ไม่มีรายการรับเงินต้องเปิดชีตเดือนนั้น",ref:"Code.gs:1921–1934",fx:["P2"]},
+ {l:"gas",t:"สรุปและตอบ",d:"จำนวนบิลค้าง ยอดค้างรวม จำนวนเลยกำหนด เดือนที่รอเจ้าของยืนยัน รายละเอียดบิลที่แสดงบนหน้าแรก (cur) ผู้รับเงิน และข้อมูลบัญชี",ref:"Code.gs:1099–1120"},
+ {l:"br",t:"วาดหน้าจอ",d:"แสดงยอดด้วยทศนิยม 2 ตำแหน่งมีลูกน้ำ ถ้าเปิดรายละเอียดเดือนอื่นเรียก bill (แคช 60 วินาที ต่อห้อง ต่อเดือน)",ref:"Code.gs:1122–1134",fx:["B3","P3"]}
+]},
+{id:"report",t:"แจ้งชำระ · นัดชำระ · เปลี่ยนเบอร์",intro:"คำขอของผู้เช่าทั้งหมดเข้าไฟล์ Portal เป็นสถานะ “รอตรวจสอบ” ไม่แตะระบบเดิม",steps:[
+ {l:"br",t:"ผู้เช่ากรอกฟอร์ม",d:"แจ้งชำระ: วัน/เวลาที่จ่าย ช่องทาง (เงินสด/เงินโอน) ผู้รับเงิน สลิปไม่บังคับ ถ้าเงินสดต้องใส่รายละเอียด บีบรูปสลิปก่อนส่ง นัดชำระ: เลือกวัน 1–5 ของเดือนถัดไป (ถึง 10 ถ้าเลย 5 แล้วและยังไม่มีนัด)",ref:"App.html:2160–2161 · Code.gs:1447–1457"},
+ {l:"gas",t:"_withSession ตรวจสิทธิ์",d:"ห้องผู้ดูแลและโหมดดูแบบผู้เช่าเรียกไม่ได้",ref:"Code.gs:476–486"},
+ {l:"sh",t:"ตรวจบิลแบบอ่านสด",d:"_collectBills(live) อ่านข้อมูลระบบเดิมสดเสมอ ก่อนขอ lock ว่าบิลนั้นมีอยู่และยังไม่ชำระ",ref:"Code.gs:1392, 1481",fx:["P2"]},
+ {l:"gas",t:"ขอ lock ทั้งสคริปต์",d:"รอได้ 15 วินาที ไม่ได้ก็ตอบ “ระบบไม่ว่าง”",ref:"Code.gs:1396–1398, 1487–1489",fx:["P5"]},
+ {l:"sh",t:"อ่านทั้งชีตแล้วเช็กรายการรอตรวจสอบเดิม",d:"ถ้ามีคำขอเดิมที่ยังรอตรวจสอบของห้องและเดือนนี้ ปฏิเสธเพื่อกันส่งซ้ำ",ref:"Code.gs:1400–1402, 1491–1493",fx:["R3"]},
+ {l:"ex",t:"อัปโหลดสลิปไป Drive (แจ้งชำระที่มีรูป)",d:"ตรวจชนิดและไบต์แรกของไฟล์ ค้นหาหรือสร้างโฟลเดอร์ห้อง/เดือน สร้างไฟล์ ถ้าเขียนชีตไม่สำเร็จจะลบไฟล์ทิ้ง",ref:"Code.gs:1655–1672, 1404, 1412",fx:["P5","P10"]},
+ {l:"sh",t:"เขียนแถวคำขอ",d:"รหัสแจ้ง/นัดสร้างจากเวลา + เลขห้อง สถานะ “รอตรวจสอบ” ตั้งรูปแบบเซลล์เป็นข้อความกันค่าถูกแปลง",ref:"Code.gs:1405–1411, 1494–1498"},
+ {l:"ex",t:"บันทึก log และส่งอีเมลแจ้งเจ้าของ",d:"ทำทั้งสองอย่างก่อนปล่อย lock ตอนนี้",ref:"Code.gs:1413–1417, 1499–1503",fx:["P5"]},
+ {l:"ca",t:"ล้างแคชที่เกี่ยวข้อง",d:"หลังคำสั่งแจ้ง/นัด/ยกเลิก ล้างแคชบิลของห้องและแคชร่วม (แจ้งชำระ นัดชำระ แชต คำขอเปลี่ยนเบอร์) เพื่อให้ผู้เช่าเห็นสถานะใหม่ทันที",ref:"Code.gs:484–485"},
+ {l:"gas",t:"เปลี่ยนเบอร์ / ลืมรหัสผ่าน",d:"ใช้วิธีเดียวกัน เข้าคิว “รอยืนยัน” ในชีต “คำขอเปลี่ยนเบอร์” เจ้าของเปลี่ยนสถานะเป็น “ยืนยันแล้ว” ผู้เช่าจะได้ข้อความในแชตอัตโนมัติ และต้องเข้าสู่ระบบด้วยเบอร์ใหม่ (session เก่าใช้ไม่ได้ทันทีที่เบอร์ในระบบเดิมเปลี่ยน)",ref:"Code.gs:1275–1342, 1742–1777"}
+]},
+{id:"chat",t:"แชตและจุดแดง",intro:"แชตระหว่างผู้เช่ากับแอดมินในชีตเดียว ผู้เช่าเห็นเฉพาะห้องตัวเอง",steps:[
+ {l:"br",t:"ตัวโพลล์เริ่มหลัง login",d:"อยู่ในแท็บแชตทุก 8 วินาที อยู่หน้าอื่นทุก 45 วินาที หน้าจอซ่อนอยู่จะหยุด",ref:"App.html:2342–2352",fx:["P6","B7"]},
+ {l:"gas",t:"chatPoll (หน้าอื่น)",d:"ถ้าแชตเปิดอยู่ ตรวจคำขอเปลี่ยนเบอร์ที่อนุมัติแล้วและยังไม่แจ้ง แล้วนับข้อความแอดมินที่ผู้เช่ายังไม่อ่านจากแคชร่วม (15 วินาที)",ref:"Code.gs:1684–1690, 1795–1799"},
+ {l:"sh",t:"อ่านท้ายชีตแชต",d:"สูงสุด 600 แถว (CHAT_WINDOW) ครั้งเดียวให้ทุกห้อง แถวที่แอดมินพิมพ์เองและไม่มีเวลาจะถูกประทับเวลา สูงสุด 20 แถวต่อรอบ",ref:"Code.gs:1779–1793",fx:["B2","P4"]},
+ {l:"br",t:"เปิดแท็บแชต (chatList)",d:"อ่านข้อความของห้อง 80 ข้อความล่าสุด ข้อความใหม่จากแอดมินถูกติ๊ก “ผู้เช่าอ่านแล้ว” ทีละแถวและล้างแคชร่วม",ref:"Code.gs:1800–1815",fx:["P4"]},
+ {l:"br",t:"ส่งข้อความหรือรูป",d:"จำกัด 500 ตัวอักษร และ 12 ข้อความต่อ 5 นาทีต่อห้อง (ตามค่าคงที่) รูปเก็บใน Drive ข้อความด่วนมีชุดสำเร็จรูป",ref:"Code.gs:94–104, 1838–1904"},
+ {l:"gas",t:"แอดมินตอบ",d:"แอดมินพิมพ์ในชีตแชตโดยตรง (คอลัมน์ผู้ส่ง “แอดมิน”) หรือผ่านระบบอัตโนมัติ เช่น แจ้งเตือนอนุมัติเปลี่ยนเบอร์",ref:"Code.gs:1742–1777"}
+]},
+{id:"care",t:"รับชำระและใบเสร็จ",intro:"สำหรับผู้ดูแลหอพัก (ห้องสถานะ “อยู่ฟรี”) และแอดมิน ระบบเดิมยังต้องให้เจ้าของบันทึกการรับเงินเอง Portal ออกเอกสารและแจ้งเจ้าของ",steps:[
+ {l:"gas",t:"ดูรายการห้องของเดือน",d:"_careBills: ผู้ดูแลเห็นเฉพาะเดือนปัจจุบันและเฉพาะห้องที่ยังไม่ชำระ แอดมินเห็นทุกเดือนทุกห้อง ข้อมูลรวมจากใบแจ้งหนี้ ข้อมูลระบบเดิม ใบเสร็จที่ออกแล้ว และรับบางส่วน แคช 30 วินาทีต่อเดือน",ref:"Code.gs:2012–2107",fx:["P3"]},
+ {l:"br",t:"เลือกการรับเงิน",d:"รับชำระเต็ม (ผู้ดูแลได้ใบรับเงินชั่วคราว TMP แอดมินเลือก TMP หรือ REC) หรือรับเงินบางส่วน (ใบ PAR) เซิร์ฟเวอร์ตัดสินชนิดเอกสารเอง ไม่เชื่อค่าจากหน้าเว็บ",ref:"Code.gs:2144–2148"},
+ {l:"gas",t:"ตรวจเงื่อนไข",d:"เดือนมีอยู่ ผู้ดูแลทำได้เฉพาะเดือนปัจจุบัน ช่องทางและวันที่ถูกต้อง วันที่ไม่เกินวันนี้ เดือนต้องผ่านการยืนยันของเจ้าของแล้ว",ref:"Code.gs:2145–2152, 2324–2332"},
+ {l:"gas",t:"ขอ lock แล้วอ่านใบเสร็จสด",d:"อ่านชีตใบเสร็จ (หรือรับบางส่วน) สดภายใน lock กันออกซ้ำ ถ้ามีใบของห้อง/เดือน/ชนิดนี้แล้ว คืนใบเดิม รับบางส่วนที่ส่งซ้ำด้วย rid เดิมก็คืนใบเดิม",ref:"Code.gs:2152–2160, 2336–2347",fx:["P9","R1"],br:[["REC จาก TMP","คัดลอกข้อมูล วันที่ ยอด ช่องทางตามใบชั่วคราว"],["รับบางส่วน","ยอดที่ใส่ต้องน้อยกว่ายอดคงเหลือ ถ้าเท่ากันให้ใช้รับชำระปกติ"]]},
+ {l:"gas",t:"คำนวณยอดฝั่งเซิร์ฟเวอร์",d:"ปัดตามจริง ปัดขึ้น หรือปัดลงเป็นบาทเต็ม หักยอดที่รับไว้แล้ว เลขเอกสาร TMP/REC/PAR สร้างจากเดือน ห้อง และลำดับ (ต่อท้าย -2, -3 ถ้าออกซ้ำหลังยกเลิก)",ref:"Code.gs:1985–1988, 2165–2189, 2360–2368"},
+ {l:"sh",t:"เขียนแถวเอกสาร",d:"ชีต “ใบเสร็จรับเงิน” หรือ “รับบางส่วน” เก็บข้อมูลก้อน JSON (ห้ามแก้) ไว้พิมพ์ซ้ำ แล้วล้างแคชของเดือนนั้น",ref:"Code.gs:2190–2194, 2369–2372"},
+ {l:"ex",t:"log และอีเมลแจ้งเจ้าของ (หลังปล่อย lock)",d:"บอกให้เจ้าของไปบันทึกการรับเงินในระบบ ARapart เดิม เข้าคิวถ้าเปิดโหมดคิวอีเมล",ref:"Code.gs:2216, 2379"},
+ {l:"br",t:"พิมพ์ แชร์ หรือบันทึก",d:"วาดใบเสร็จบน canvas เป็นรูป แล้วส่งขึ้นหน้าครอบด้วย postMessage ให้พิมพ์ผ่านบลูทูธ (printer.js) แชร์ไฟล์ หรือเก็บสำเนาใน IndexedDB สำหรับพิมพ์ออฟไลน์ (สูงสุด 60 ใบ 60 วัน)",ref:"App.html:1244–1283 · docs/store.js",fx:["B6","R6"]},
+ {l:"br",t:"ผู้เช่าดูใบเสร็จ (myReceipt)",d:"ผู้เช่าเห็นเฉพาะใบเสร็จตัวจริงของบิลที่ระบบเดิมบันทึก “รับเงินแล้ว” ไม่เห็นใบรับเงินชั่วคราวหรือใบรับบางส่วน เจ้าของปิดการดูได้ทั้งหมดหรือรายห้อง",ref:"Code.gs:1089–1093, 2217–2245"}
+]},
+{id:"bg",t:"งานเบื้องหลังและการตั้งค่า",intro:"สิ่งที่ทำงานนอกการกดของผู้ใช้ และสิ่งที่เจ้าของต้องตั้งเอง",steps:[
+ {l:"gas",t:"ตัวตั้งเวลาส่งอีเมลทุก 5 นาที",d:"ต้องรัน setupOwnerMailTrigger() ครั้งเดียว อีเมลแจ้งแอดมินเข้าสู่ระบบและรับชำระเข้าคิวสูงสุด 15 รายการ ส่งรวมฉบับเดียว คิวค้างเกิน 30 นาทีส่งทันทีในคำสั่งถัดไป ไม่ปล่อยให้แจ้งเตือนหาย",ref:"Code.gs:1182–1230"},
+ {l:"gas",t:"การตั้งค่า Script Properties",d:"BASE_SS_ID, RENTAL_SS_ID, DUE_DAY, OWNER_EMAIL, RECEIVERS, APARTMENT_NAME และที่ระบบสร้างเอง PORTAL_SS_ID, TOKEN_SECRET (รัน setup() ครั้งแรก)",ref:"Code.gs:6–20"},
+ {l:"sh",t:"การตั้งค่าบนชีต “ตั้งค่า”",d:"ประกาศ 3 ภาษา ภาษาที่เปิด ช่องทางชำระและ QR ใบเสร็จ ปิดปรับปรุง เปิดปิดแชต เปิดปิด LINE/Google แก้ได้ในหน้าตั้งค่าของแอดมิน มีผลหลังแคชหมดอายุ (60 วินาที)",ref:"Code.gs:712–842, 1569–1583"},
+ {l:"gas",t:"บำรุงรักษาที่ต้องทำเอง",d:"ล้างบันทึกการเข้าใช้ด้วยปุ่ม (เก่ากว่า 30 วัน) ยกเลิกอุปกรณ์ที่จดจำทั้งหมดด้วย revokeAllDevices() เปลี่ยนรหัสแอดมินด้วย setAdminPassword()",ref:"Code.gs:136, 566–596, 854–893",fx:["P8"]}
+]}
+];
 
-    function renderNotice() {
-      const n = notices[currentNotice];
-      document.getElementById('modal-tag').textContent = n.tag;
-      document.getElementById('modal-title').textContent = n.title;
-      document.getElementById('modal-body').textContent = n.body;
-      const dots = document.querySelectorAll('#modal-dots .dot');
-      dots.forEach((d, idx) => d.classList.toggle('active', idx === currentNotice));
-    }
+/* ---------- แผนเป็นเฟส ---------- */
+var PHASES=[
+{n:0,t:"ปิดจุดเสี่ยงที่แก้ง่าย",when:"ทำก่อน · ไม่เปลี่ยนหน้าตา",goal:"แก้สิ่งที่กระทบความถูกต้องและการใช้งานพร้อมกัน โดยไม่ต้องเปลี่ยนโครงสร้าง",
+ tasks:["P5 ย้ายอีเมลและ log ออกจาก lock ใน _report และ _appoint ทำอัปโหลดสลิปก่อนเข้า lock","P4 เขียนติ๊กอ่านแล้วและประทับเวลาเป็นชุด","B1 เทียบชื่อเดือนด้วย _monthKey ทั้งสองฝั่ง","B2 ใส่ tryLock ในส่วนเขียนของเส้นทางอ่านแชต","B7 ใส่ timeout ให้ chatList และ chatPoll","B4 เพิ่มตัวนับและคำเตือนเมื่อข้ามแคช","B5 รวมหมายเลขเวอร์ชันให้ตรงกัน"],
+ out:["ผู้ดูแลที่รับชำระไม่ค่อยเจอ “ระบบไม่ว่าง”","เปิดแชตครั้งแรกเร็วขึ้นเมื่อมีข้อความค้างหลายข้อความ","ชีตยืนยันเดือนบิลไม่โตซ้ำ"],
+ test:["เปิดแชตที่มีข้อความจากแอดมิน 10 ข้อความ จุดแดงหายครบและเวลาถูกต้อง","แจ้งชำระพร้อมกันสองห้อง ไม่มีรายการใดได้ “ระบบไม่ว่าง”","สร้างชีตเดือนที่ชื่อเว้นวรรคสองที่ ต้องเพิ่มแถว “รอยืนยัน” แถวเดียว"],
+ risk:"ต่ำ ย้ายลำดับงานในฟังก์ชันที่มีอยู่ เก็บพฤติกรรมเดิมไว้ทั้งหมด"},
+{n:1,t:"ความเร็วที่ผู้เช่าสัมผัสได้",when:"ถัดมา · ผลชัดที่สุด",goal:"ลดเวลา login และเปิดบิลตอนแคชเย็น ลดข้อมูลที่ส่งโดยไม่จำเป็น",
+ tasks:["P2 ตัวตั้งเวลา warmCache ทุก 5 นาที และขยายอายุแคชของข้อมูลที่เปลี่ยนช้า","P3 อ่านเฉพาะช่วงท้ายชีตของ การรับเงิน, การแบ่งจ่าย, ผู้เช่าตามบิล และเลิกอ่านทั้งชีตใน _snapMap","P6 ถอยรอบโพลล์และใช้พารามิเตอร์ since","P7 จำกัดขนาดรูป QR และให้เบราว์เซอร์เก็บสำเนา","P10 แคช ID โฟลเดอร์สลิป","B3 เรียงลำดับตรวจยืนยันก่อนแคชรายละเอียดบิล"],
+ out:["login ตอนแคชเย็นไม่ต่างจากแคชอุ่นมาก","จำนวนคำสั่งต่อนาทีจากการโพลล์ลดลงชัดเจน","ดาต้ามือถือผู้เช่าที่เปิดครั้งแรกลดลง"],
+ test:["ล้างแคชแล้ววัด login ก่อนและหลัง (บันทึก p50/p95)","ยืนยันว่าสถานะบิลตรงกับระบบเดิมหลังเพิ่มอายุแคช และเมื่อเจ้าของแก้ในระบบเดิมแล้วมีผลภายในรอบของตัวตั้งเวลา","จำลองชีตที่มีแถว 5 ปี ยืนยันว่าเวลาอ่านไม่เพิ่มตามจำนวนแถว"],
+ risk:"กลาง ข้อมูลอาจเก่าขึ้นเล็กน้อยในช่วงสั้น ต้องล้างแคชทันทีเมื่อ Portal เขียนเอง และให้ตัวตั้งเวลารีเฟรชข้อมูลที่ระบบเดิมแก้"},
+{n:2,t:"ลดความซ้ำซ้อน",when:"หลังเฟส 1 · งานโครงสร้างที่ปลอดภัย",goal:"รวมโค้ดที่เขียนซ้ำ เพื่อให้แก้กฎครั้งเดียวมีผลทุกที่ และเพิ่มคำสั่งใหม่ง่ายขึ้น",
+ tasks:["R4 สร้างตัวช่วย _cached ตัวเดียวสำหรับแคชทุกชั้น","R3 สร้างตัวอ่านชีตกลาง _tableRows รองรับอ่านท้ายชีต","R1 รวมการตรวจอินพุตและตัวห่อ lock ของรับชำระ","R5 ทำตัวจัดการเอกสารแบบกำหนดค่าได้ให้ใบเสร็จและรับบางส่วนใช้ร่วมกัน","R2 ทำตารางเส้นทางคำสั่งและสิทธิ์","R6 รวมตัวรับ postMessage ฝั่งเบราว์เซอร์","P9 เพิ่มคอลัมน์ rid ในชีตรับบางส่วน","B6 รองรับ PAR ในที่เก็บออฟไลน์"],
+ out:["ปริมาณโค้ดซ้ำลดลง และ B4 มีจุดเตือนจุดเดียว","เพิ่มคำสั่งหรือชนิดเอกสารใหม่แก้ที่เดียว"],
+ test:["รันรายการทดสอบหลังแก้ครบทุกข้อ","เทียบผลลัพธ์ฟังก์ชันที่ย้ายแล้วกับของเดิมด้วยข้อมูลชุดเดียวกัน (ยอด สถานะ เลขที่เอกสาร)","ส่งรับบางส่วนซ้ำด้วย rid เดิมต้องได้ใบเดิม"],
+ risk:"กลาง เป็นการแก้โครงสร้าง ควรย้ายทีละฟังก์ชัน ปล่อยเป็นเวอร์ชันย่อยหลายตัว และเก็บของเดิมไว้ย้อนกลับได้"},
+{n:3,t:"ความปลอดภัยและความเสถียรระยะยาว",when:"คู่ขนานกับเฟส 2 ได้",goal:"ลดความเสี่ยงต่อการใช้งานและข้อมูลส่วนบุคคล เมื่อระบบมีผู้ใช้มากขึ้น",
+ tasks:["S1 แยกตัวนับล็อกแอดมินตามอุปกรณ์ และให้ปลดล็อกเองได้","S2 เพดานรวมสำหรับรหัสผิด ใช้แคชรายชื่อห้องปฏิเสธห้องที่ไม่มีอยู่","S3 เก็บเฉพาะลายนิ้วมือเบอร์ในแคช","S4 จำกัด origin ของ postMessage และใช้ nonce","S5 เพิ่มรายการเช็กโหมดเดโมในหน้า diagnose","P8 พัก log เป็นก้อนและตัดแถวเก่าอัตโนมัติ","เพิ่มหน้าตรวจสอบสำหรับแอดมิน: ตัวนับการข้ามแคช เวลาตอบรายคำสั่ง ขนาดชีตที่ใหญ่ที่สุด"],
+ out:["เจ้าของรู้ก่อนเมื่อระบบเริ่มช้าหรือชีตโต","ชีต log ไม่โตไม่จำกัด"],
+ test:["ใส่รหัสแอดมินผิด 5 ครั้งจากอุปกรณ์หนึ่ง อุปกรณ์ที่เคยเข้าสำเร็จยังเข้าได้","ยิงเลขห้องผิดต่อเนื่อง ต้องไม่อ่านชีตข้อมูลห้องทุกครั้ง","ชีต log หลังตัวตั้งเวลาทำงานเหลือเฉพาะ 30 วัน"],
+ risk:"ต่ำถึงกลาง S1 และ S2 แตะเส้นทาง login ต้องทดสอบกรณีผู้เช่าตัวจริงพิมพ์เบอร์ผิดด้วย"},
+{n:4,t:"ลดขนาดหน้าเว็บและระบบ build",when:"สุดท้าย · งานใหญ่ที่สุด",goal:"ลดข้อมูลที่ส่งให้ผู้เช่า และทำให้การออกเวอร์ชันไม่พึ่งการแก้ไฟล์ด้วยมือ",
+ tasks:["P1 สร้างขั้นตอน build: ตัดคอมเมนต์ ย่อไฟล์ ฝังเวอร์ชันจากไฟล์ VERSION","P1 โหลดพจนานุกรมเฉพาะภาษาที่เลือก","P1 แยกโมดูลแอดมิน ผู้ดูแล ใบเสร็จ และคู่มือ เป็นส่วนที่ขอเมื่อบทบาทนั้นเข้าสู่ระบบ","R7 ย้ายประวัติเวอร์ชันในคอมเมนต์ไป CHANGELOG","B5 ตรวจเวอร์ชันและรูปแบบโค้ดอัตโนมัติ","เพิ่มตัวตรวจอัตโนมัติว่าทุกข้อความไดนามิกใน innerHTML ผ่าน esc()","เขียนทดสอบฟังก์ชันล้วน เช่น _monthKey, _appointDates, _netOf, _dueDate"],
+ out:["เอกสารที่ผู้เช่าโหลดเล็กลงมากกว่าครึ่ง","ออกเวอร์ชันได้ซ้ำและตรวจได้"],
+ test:["วัดขนาดเอกสารใน DevTools ก่อนและหลัง","ผู้เช่า ผู้ดูแล แอดมิน เข้าสู่ระบบแล้วโมดูลที่ต้องใช้โหลดครบ และผู้เช่าไม่ได้รับโค้ดแอดมิน","เปลี่ยนภาษาระหว่างใช้งานแล้วข้อความขึ้นครบ"],
+ risk:"สูงกว่าเฟสอื่น เพราะ Apps Script ไม่มีระบบโมดูลแบบเบราว์เซอร์ ควรเริ่มจากการตัดคอมเมนต์และแยกภาษาก่อน แล้วค่อยแยกโมดูลบทบาท"}
+];
 
-    function togglePassword() {
-      const input = document.getElementById('pass-input');
-      input.type = input.type === 'password' ? 'text' : 'password';
-    }
+/* ---------- ค่าอายุแคช ---------- */
+var TTL=[
+["รายชื่อห้องและเบอร์","ROOM_CACHE_SEC","60 วินาที","login/resume อ่านสดเสมอ"],
+["ชีตตั้งค่า","CFG_CACHE_SEC","60 วินาที",""],
+["รายชื่อเดือนบิล","MONTH_CACHE_SEC","300 วินาที","getSheets() ช้า"],
+["ข้อมูลระบบเดิม 3 ชีต","CBASE_CACHE_SEC","45 วินาที","อ่านครั้งเดียวแบ่งตามเดือน"],
+["ข้อมูลร่วมทุกห้อง (แจ้ง/นัด/แชต/คำขอเบอร์)","SHARED_CACHE_SEC","15 วินาที","ล้างเมื่อมีการเขียน"],
+["ผลบิลของห้อง","BILLS_CACHE_SEC","45 วินาที","ล้างเมื่อแจ้ง/นัด/ยกเลิก"],
+["รายละเอียดใบแจ้งหนี้","INV_CACHE_SEC","60 วินาที",""],
+["ใบแจ้งหนี้ทุกห้องของเดือน","MINV_CACHE_SEC","45 วินาที",""],
+["สถานะยืนยันเดือนบิล","CONF_CACHE_SEC","30 วินาที",""],
+["รายการใบเสร็จที่ใช้งาน","RCACT_CACHE_SEC","60 วินาที","ล้างเมื่อออก/ยกเลิก"],
+["รายการห้องของผู้ดูแล","CARE_CACHE_SEC","30 วินาที",""],
+["ข้อมูลใบเสร็จที่ออกแล้ว","RCPT_CACHE_SEC","600 วินาที","ล้างเมื่อยกเลิกใบ"],
+["รูป QR ชำระเงิน","ในฟังก์ชัน _qrData","6 ชั่วโมง","แบ่งชิ้นละ 90,000 ตัวอักษร"],
+["ผลตรวจรหัสแอดมิน (ทางลัด)","ADMIN_FAST_SEC","6 ชั่วโมง","เก็บลายเซ็น HMAC ไม่ใช่รหัส"],
+["Session ผู้เช่า / อุปกรณ์ / แอดมิน","SESSION_HOURS · DEVICE_DAYS · ADMIN_SESSION_MIN","2 ชั่วโมง / 30 วัน / 15 นาที",""]
+];
 
-    function setLang(lang) {
-      document.querySelectorAll('.lang-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.textContent.toLowerCase().includes(lang === 'th' ? 'ไทย' : 'en'));
+/* ---------- ตัวช่วย ---------- */
+function el(tag,attrs,html){var e=document.createElement(tag);if(attrs)for(var k in attrs)e.setAttribute(k,attrs[k]);if(html!=null)e.innerHTML=html;return e;}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];});}
+var BYID={};F.forEach(function(f){BYID[f.id]=f;});
+
+/* ---------- สถิติ ---------- */
+(function(){
+  var n={hi:0,md:0,lo:0},c={};
+  F.forEach(function(f){n[f.sev]++;c[f.cat]=(c[f.cat]||0)+1;});
+  var st=[
+    [F.length,"รายการที่พบทั้งหมด"],
+    [n.hi,"ระดับสูง"],[n.md,"ระดับกลาง"],[n.lo,"ระดับต่ำ"],
+    ["≈500 KB","ขนาดหน้าเว็บที่ส่งต่อครั้ง"],
+    ["199 / 45","ฟังก์ชัน / คำสั่ง API"]
+  ];
+  var box=document.getElementById("stats");
+  st.forEach(function(s){box.appendChild(el("div",{"class":"stat"},"<b>"+esc(s[0])+"</b><span>"+esc(s[1])+"</span>"));});
+})();
+
+/* ---------- Program Flow ---------- */
+(function(){
+  var tabs=document.getElementById("flowTabs"),box=document.getElementById("flowBox"),lg=document.getElementById("legend");
+  Object.keys(LAYERS).forEach(function(k){lg.appendChild(el("span",null,'<i style="background:'+LAYERS[k].c+'"></i>'+esc(LAYERS[k].n)));});
+  function chips(ids){
+    return (ids||[]).map(function(id){var f=BYID[id];if(!f)return "";
+      return '<a class="fchip '+f.sev+'" href="#f-'+id+'" data-jump="'+id+'" title="'+esc(f.t)+'">'+id+'</a>';}).join("");
+  }
+  function render(id){
+    var fl=FLOWS.filter(function(x){return x.id===id;})[0];
+    box.innerHTML="";
+    var wrap=el("div",{"class":"flow"});
+    wrap.appendChild(el("p",{"class":"lead","style":"margin-top:0"},esc(fl.intro)));
+    var ol=el("ol",{"class":"rail"});
+    fl.steps.forEach(function(s){
+      var L=LAYERS[s.l];
+      var h='<div class="mk" style="background:'+L.c+'" aria-hidden="true">'+L.s+'</div><div class="bd">'+
+        '<span class="lay" style="color:'+L.c+'">'+esc(L.n)+'</span><h4>'+esc(s.t)+'</h4><p>'+esc(s.d)+'</p>';
+      if(s.br){h+='<div class="br">'+s.br.map(function(b){return '<div><b>'+esc(b[0])+'</b><span>'+esc(b[1])+'</span></div>';}).join("")+'</div>';}
+      if(s.ref)h+='<span class="ref">'+esc(s.ref)+'</span>';
+      if(s.fx)h+=chips(s.fx);
+      h+='</div>';
+      ol.appendChild(el("li",{"class":"step"},h));
+    });
+    wrap.appendChild(ol);box.appendChild(wrap);
+    Array.prototype.forEach.call(tabs.children,function(b){b.setAttribute("aria-selected",b.getAttribute("data-id")===id?"true":"false");});
+  }
+  FLOWS.forEach(function(f,i){
+    var b=el("button",{type:"button",role:"tab","data-id":f.id,"aria-selected":i===0?"true":"false"},esc(f.t));
+    b.addEventListener("click",function(){render(f.id);});
+    tabs.appendChild(b);
+  });
+  render(FLOWS[0].id);
+  window.__renderAllFlows=function(){ /* สำหรับพิมพ์: แสดงทุก flow ต่อกัน */
+    box.innerHTML="";
+    FLOWS.forEach(function(f){render(f.id);var w=box.firstChild;});
+  };
+})();
+
+/* ---------- ผลตรวจ ---------- */
+(function(){
+  var fl=document.getElementById("fl"),ff=document.getElementById("filters"),cnt=document.getElementById("count");
+  var state={cat:"all",sev:"all"};
+  function row(f){
+    var d=el("details",{"class":"f "+f.sev,id:"f-"+f.id});
+    var refs=f.ref.map(function(r){return '<div><code class="ref">'+esc(r)+'</code></div>';}).join("");
+    d.innerHTML='<summary><span class="id">'+f.id+'</span><span class="pill '+f.sev+'">'+SEV[f.sev]+'</span><span class="tag">'+CAT[f.cat]+'</span><span class="tt">'+esc(f.t)+'</span></summary>'+
+      '<div class="in"><dl>'+
+      '<dt>ตำแหน่งในโค้ด</dt><dd>'+refs+'</dd>'+
+      '<dt>สิ่งที่พบ</dt><dd>'+esc(f.what)+'</dd>'+
+      '<dt>ผลกระทบ</dt><dd>'+esc(f.imp)+'</dd>'+
+      '<dt>วิธีแก้</dt><dd>'+esc(f.fix)+'</dd>'+
+      '<dt>ขนาดงาน</dt><dd>'+esc(f.eff)+' · ทำในเฟส '+f.ph+'</dd>'+
+      '</dl></div>';
+    return d;
+  }
+  var order={hi:0,md:1,lo:2};
+  var list=F.slice().sort(function(a,b){return order[a.sev]-order[b.sev]||a.id.localeCompare(b.id,"en",{numeric:true});});
+  var nodes=list.map(function(f){var d=row(f);fl.appendChild(d);return {f:f,d:d};});
+  function apply(){
+    var n=0;
+    nodes.forEach(function(x){
+      var ok=(state.cat==="all"||x.f.cat===state.cat)&&(state.sev==="all"||x.f.sev===state.sev);
+      x.d.hidden=!ok;if(ok)n++;
+    });
+    cnt.textContent="แสดง "+n+" จาก "+F.length+" รายการ";
+  }
+  function group(label,key,opts){
+    var g=el("div",{"class":"grp"},"<span>"+label+"</span>");
+    opts.forEach(function(o){
+      var b=el("button",{type:"button","aria-pressed":state[key]===o[0]?"true":"false"},esc(o[1]));
+      b.addEventListener("click",function(){
+        state[key]=o[0];
+        Array.prototype.forEach.call(g.querySelectorAll("button"),function(x){x.setAttribute("aria-pressed","false");});
+        b.setAttribute("aria-pressed","true");apply();
       });
-      document.querySelectorAll('[data-' + lang + ']').forEach(el => {
-        el.textContent = el.getAttribute('data-' + lang);
-      });
-      document.querySelectorAll('[data-placeholder-' + lang + ']').forEach(el => {
-        el.placeholder = el.getAttribute('data-placeholder-' + lang);
-      });
-    }
+      g.appendChild(b);
+    });
+    ff.appendChild(g);
+  }
+  group("หมวด","cat",[["all","ทั้งหมด"],["bug","ข้อบกพร่อง"],["sec","ความปลอดภัย"],["perf","ความช้า"],["dup","ความซ้ำซ้อน"]]);
+  group("ระดับ","sev",[["all","ทั้งหมด"],["hi","สูง"],["md","กลาง"],["lo","ต่ำ"]]);
+  apply();
 
-    function handleLogin(e) {
-      e.preventDefault();
-      const room = document.getElementById('room-input').value;
-      alert('กำลังเข้าสู่ระบบสำหรับห้อง ' + room + '...');
-    }
-  </script>
+  document.addEventListener("click",function(e){
+    var a=e.target.closest("[data-jump]");if(!a)return;
+    e.preventDefault();
+    var id=a.getAttribute("data-jump"),node=document.getElementById("f-"+id);if(!node)return;
+    state.cat="all";state.sev="all";
+    Array.prototype.forEach.call(ff.querySelectorAll("button"),function(b,i){b.setAttribute("aria-pressed",(i===0||i===5)?"true":"false");});
+    apply();node.open=true;
+    node.scrollIntoView({behavior:"smooth",block:"center"});
+    node.classList.remove("flash");void node.offsetWidth;node.classList.add("flash");
+  });
+  window.addEventListener("beforeprint",function(){nodes.forEach(function(x){x.d.open=true;x.d.hidden=false;});});
+})();
+
+/* ---------- แผนเป็นเฟส ---------- */
+(function(){
+  var bar=document.getElementById("phaseBar"),box=document.getElementById("phases");
+  PHASES.forEach(function(p){
+    bar.appendChild(el("div",null,"<b>เฟส "+p.n+"</b>"+esc(p.t)));
+    function ul(a){return "<ul>"+a.map(function(x){
+      return "<li>"+esc(x).replace(/\b([BSPR]\d{1,2})\b/g,function(m){var f=BYID[m];return f?'<a class="fchip '+f.sev+'" href="#f-'+m+'" data-jump="'+m+'">'+m+'</a>':m;})+"</li>";}).join("")+"</ul>";}
+    var s=el("article",{"class":"phase"});
+    s.innerHTML='<header><h3>เฟส '+p.n+' '+esc(p.t)+'</h3><span class="when">'+esc(p.when)+'</span></header>'+
+      '<div class="pb">'+
+      '<div style="grid-column:1/-1"><h4>เป้าหมาย</h4>'+esc(p.goal)+'</div>'+
+      '<div><h4>งานที่ทำ</h4>'+ul(p.tasks)+'</div>'+
+      '<div><h4>ผลที่คาดว่าจะได้</h4>'+ul(p.out)+'<h4 style="margin-top:12px">ความเสี่ยงของเฟสนี้</h4>'+esc(p.risk)+'</div>'+
+      '<div style="grid-column:1/-1"><h4>เกณฑ์ผ่านก่อนปล่อยใช้งาน</h4>'+ul(p.test)+'</div>'+
+      '</div>';
+    box.appendChild(s);
+  });
+})();
+
+/* ---------- ตารางแคช ---------- */
+(function(){
+  var tb=document.getElementById("ttl");
+  TTL.forEach(function(r){tb.appendChild(el("tr",null,"<td>"+esc(r[0])+"</td><td><code>"+esc(r[1])+"</code></td><td>"+esc(r[2])+"</td><td>"+esc(r[3])+"</td>"));});
+})();
+
+/* ---------- เมนูบนไฮไลต์ตามหัวข้อที่เห็น ---------- */
+(function(){
+  var links=Array.prototype.slice.call(document.querySelectorAll("nav.bar a"));
+  var secs=links.map(function(a){return document.querySelector(a.getAttribute("href"));});
+  if(!("IntersectionObserver" in window))return;
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){if(e.isIntersecting){links.forEach(function(a){a.classList.toggle("on",a.getAttribute("href")==="#"+e.target.id);});}});
+  },{rootMargin:"-40% 0px -55% 0px"});
+  secs.forEach(function(s){if(s)io.observe(s);});
+})();
+})();
+</script>
 </body>
 </html>
