@@ -1,4 +1,4 @@
-/* ARapart Tenant Portal — printer.js (v1.67.2)
+/* ARapart Tenant Portal — printer.js (v1.67.3)
  * พิมพ์ใบเสร็จตรงเข้าเครื่องพิมพ์ความร้อนพกพา (ESC/POS) จาก Chrome บน Android — ไม่ต้องลงแอปเสริม
  * การเชื่อมต่อ: บลูทูธ (Web Serial/RFCOMM · จับคู่ก่อน) · บลูทูธ BLE (Web Bluetooth) · สาย USB (WebUSB + OTG)
  * ส่งใบเสร็จเป็นรูปภาพ (GS v 0) → ภาษาไทย/พม่าไม่เพี้ยน ไม่ขึ้นกับฟอนต์ในเครื่องพิมพ์
@@ -17,6 +17,8 @@ window.RcPrinter = (function () {
     if (!has(p.mode)) p.mode = has('ble') ? 'ble' : 'serial';
     if (p.width !== 384 && p.width !== 576) p.width = 384;
     if (typeof p.name !== 'string') p.name = DEF_NAME;
+    p.shift = Number(p.shift); if (!isFinite(p.shift)) p.shift = 8;      // [v1.93.4] เลื่อนภาพใบเสร็จซ้าย/ขวา (จุด · 8 จุด ≈ 1 มม.) · ค่าเริ่มต้น +8 = เลื่อนขวา 1 มม. (เครื่องพิมพ์ 58 มม. ส่วนใหญ่มีขอบซ้ายหนากว่าขวา)
+    p.shift = Math.max(-16, Math.min(16, Math.round(p.shift)));
     return p;
   }
   function save(p) { try { localStorage.setItem(KEY, JSON.stringify(p)); } catch (e) {} }
@@ -50,12 +52,12 @@ window.RcPrinter = (function () {
     var c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, w, h); c.fillStyle = '#000';
     return cv;
   }
-  function fromBlob(blob, width) {
+  function fromBlob(blob, width, shift) {
     return new Promise(function (res, rej) {
       var url = URL.createObjectURL(blob), im = new Image();
       im.onload = function () {
         var cv = canvas(width, Math.round(im.height * width / im.width));
-        cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+        cv.getContext('2d').drawImage(im, shift || 0, 0, cv.width, cv.height);
         URL.revokeObjectURL(url); res(cv);
       };
       im.onerror = function () { URL.revokeObjectURL(url); rej(new Error('อ่านรูปเอกสารไม่ได้')); };
@@ -171,7 +173,7 @@ window.RcPrinter = (function () {
     busy = true;
     var send;
     return (p.mode === 'serial' ? serial() : p.mode === 'ble' ? ble() : usb())
-      .then(function (s) { send = s; return source === 'text' ? textPage(p.width) : source ? fromBlob(source, p.width) : testPage(p.width); })
+      .then(function (s) { send = s; return source === 'text' ? textPage(p.width) : source ? fromBlob(source, p.width, p.shift) : testPage(p.width); })
       .then(function (cv) { return send(toBytes(cv)); })
       .then(function () { busy = false; }, function (e) { busy = false; port = usbDev = null; throw e; });
   }
@@ -284,10 +286,10 @@ window.RcPrinter = (function () {
       '<button type="button" class="x">ปิด</button></div>';
     var q = function (s) { return box.querySelector(s); }, msg = q('.msg');
     if (blob) q('img').src = url;
-    q('.m').value = p.mode; q('.w').value = String(p.width); q('.n').value = p.name; if (note) msg.textContent = note;
-    q('.m').onchange = q('.w').onchange = q('.n').onchange = function () {
+    q('.m').value = p.mode; q('.w').value = String(p.width); q('.sx').value = String(p.shift); q('.n').value = p.name; if (note) msg.textContent = note;
+    q('.m').onchange = q('.w').onchange = q('.sx').onchange = q('.n').onchange = function () {
       if (q('.n').value.trim() !== prefs().name || q('.m').value !== prefs().mode) port = bleDev = usbDev = null;
-      save({ mode: q('.m').value, width: Number(q('.w').value), name: q('.n').value.trim() });
+      save({ mode: q('.m').value, width: Number(q('.w').value), shift: Number(q('.sx').value), name: q('.n').value.trim() });
     };
     q('.pair').onclick = function () {
       if (!has('ble')) { msg.textContent = 'เครื่องนี้ไม่รองรับ BLE — เปิดด้วย Chrome บน Android'; return; }
