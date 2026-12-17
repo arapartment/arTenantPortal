@@ -64,10 +64,10 @@
 <div id="ib" hidden><button type="button" id="ibX" aria-label="close">✕</button><img src="icon-192.png" alt="" width="40" height="40"><span><b id="ibN">ARapart</b><small id="ibT"></small></span><button type="button" id="ibGo"></button></div>
 <div id="hw" hidden role="dialog" aria-modal="true"><div class="sh"><h2 id="hwT"></h2><div id="hwB"></div><button type="button" id="hwOk"></button></div></div>
 <iframe id="f" title="ARapart Tenant Portal" referrerpolicy="no-referrer" hidden></iframe>
-<script src="config.js?v=1.36.0"></script>
+<script src="config.js?v=1.97.36"></script>
 <!-- [v1.93.1] store.js โหลดแบบ defer ต่อไป · printer.js กลับมาโหลดแบบปกติ (ตัวพิมพ์ต้องพร้อมก่อนรับข้อความสั่งพิมพ์จากเว็บด้านใน) -->
-<script src="store.js?v=1.40.0" defer></script>
-<script src="printer.js?v=1.96.4"></script>
+<script src="store.js?v=1.97.36" defer></script>
+<script src="printer.js?v=1.97.36"></script>
 <script>
 /* [v1.25.0] ติดตั้งทางลัดลงมือถือ (PWA)
  * - Android/Chrome/Edge: จับ beforeinstallprompt → แถบเชิญบนสุด + ปุ่ม "ติดตั้ง" เปิดหน้าต่างติดตั้งของระบบ
@@ -76,6 +76,8 @@
  * - ปุ่ม "ติดตั้งลงหน้าจอหลัก" ในหน้า ข้อมูลห้อง ของเว็บ ส่งคำขอมาทาง postMessage (type = arapart-install)
  * - ติดตั้งแล้ว / เปิดจากไอคอน (standalone) → ไม่แสดงแถบ · กด ✕ = ซ่อน 14 วัน
  */
+// [v1.97.24] (S4) รหัสสุ่มต่อการเปิดหน้า: ส่งให้เฟรมทาง ?n= · ข้อความจากเฟรมต้องแนบกลับมาให้ตรง
+var NONCE = (function () { try { var a = new Uint8Array(12); crypto.getRandomValues(a); return Array.prototype.map.call(a, function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); } catch (e) { return ''; } })();
 var PWA = (function () {
   var T = {
     th: { bar: 'เช็คบิล · แจ้งชำระ · สนทนา', go: 'ติดตั้งหน้าจอลัด', ok: 'เข้าใจแล้ว', done: 'ติดตั้งแล้ว — เปิดจากไอคอนบนหน้าจอหลักได้เลย',
@@ -168,6 +170,15 @@ var PWA = (function () {
   // ปุ่ม "ติดตั้งลงหน้าจอหลัก" ในเว็บ (iframe ซ้อนใน Apps Script) ส่งคำขอขึ้นมา
   window.addEventListener('message', function (m) {
     if (!/^https:\/\/([\w-]+\.)*(googleusercontent\.com|google\.com)$/.test(m.origin || '')) return;
+    // [v1.97.24] (S4) ต้องมี nonce ที่หน้านี้สร้างให้เฟรมของตัวเองตอนเปิด (?n=) · เพจอื่นที่ฝังหน้านี้ไม่รู้ค่านี้
+    if (!m.data || !NONCE || m.data.n !== NONCE) return;
+    // [v1.97.10] (S4) รับเฉพาะข้อความจากเฟรมที่อยู่ใต้ iframe ของหน้านี้
+    var w = m.source, inside = false, frames = document.getElementsByTagName('iframe');
+    for (var n = 0; w && n < 6 && !inside; n++) {
+      for (var f = 0; f < frames.length; f++) if (w === frames[f].contentWindow) inside = true;
+      if (w === w.parent) break; w = w.parent;
+    }
+    if (!inside) return;
     var d = m.data; if (!d) return;
     if (typeof d.type === 'string' && d.type.indexOf('arapart-bt-') === 0) {   // [v1.60.2] หน้าต่างเครื่องพิมพ์เปิด/ปิด → บอกเว็บด้านใน (กันจอเป็นสีเข้มค้างหลังกด "ข้ามไปก่อน")
       RcPrinter.onUi(function (open) { try { m.source.postMessage({ type: 'arapart-bt-ui', open: open === true }, m.origin); } catch (e) {} });
@@ -194,7 +205,7 @@ var PWA = (function () {
     if (d.type !== 'arapart-install') return;
     install(d.lang === 'en' || d.lang === 'my' || d.lang === 'th' ? d.lang : lang);
   });
-  if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js?v=1.96.4').catch(function () {}); });
+  if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js?v=1.97.36').catch(function () {}); });
   return { ready: function () { loaded = true; refresh(); } };
 })();
 </script>
@@ -216,6 +227,7 @@ var PWA = (function () {
     window.addEventListener('offline', function () { if (up) ob.hidden = false; });
     function open(src) {
       if (navigator.onLine === false) { offlineScreen(); return; }
+      if (NONCE) src += (src.indexOf('?') < 0 ? '?' : '&') + 'n=' + NONCE;   // [v1.97.24] (S4) เว็บด้านในแนบค่านี้กลับมาทุกข้อความ
       f.onload = function () { up = true; splash.hidden = true; PWA.ready(); };
       splash.hidden = false; f.src = src; f.hidden = false; lm.hidden = true;
       setTimeout(function () { splash.hidden = true; if (!up && navigator.onLine === false) offlineScreen(); }, 20000);   // กันค้างกรณีเครือข่ายช้ามาก

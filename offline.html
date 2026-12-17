@@ -50,8 +50,8 @@
 </main>
 <div id="pv" hidden role="dialog" aria-modal="true"><div class="box"><div class="img"><img id="pvImg" alt="เอกสาร"></div><div class="row"><button type="button" class="go" id="pvBt">🖨 เครื่องพกพา</button><button type="button" id="pvPrint">พิมพ์ระบบ</button><button type="button" id="pvSave">⬇ ดาวน์โหลด</button><button type="button" id="pvShare">↗ แชร์</button></div><button type="button" id="pvX">ปิด</button></div></div>
 <div id="printArea"></div>
-<script src="store.js?v=1.40.0"></script>
-<script src="printer.js?v=1.96.4"></script>
+<script src="store.js?v=1.97.36"></script>
+<script src="printer.js?v=1.97.36"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -70,8 +70,8 @@
   function render() {
     $('empty').hidden = items.length > 0;
     $('list').innerHTML = items.map(function (x, i) {
-      var tmp = /^TMP-/.test(x.no), done = tmp && items.some(function (y) { return /^REC-/.test(y.no) && y.room === x.room && y.month === x.month; });
-      return '<button type="button" class="it" data-i="' + i + '"><em class="' + (tmp ? 'tmp' : 'rec') + '">' + (tmp ? '🕒 ใบรับเงินชั่วคราว' + (done ? ' · มีใบเสร็จแล้ว' : '') : '✓ ใบเสร็จรับเงิน (อย่างย่อ)') + '</em><b>ห้อง ' + esc(x.room) + ' · ฿' + baht(x.net) + '</b><small>' + esc(x.no) + ' · ' + esc(x.month) + ' · ' + esc(when(x.at)) + '</small></button>';
+      var par = /^PAR-/.test(x.no), tmp = par || /^TMP-/.test(x.no), done = !par && tmp && items.some(function (y) { return /^REC-/.test(y.no) && y.room === x.room && y.month === x.month; });
+      return '<button type="button" class="it" data-i="' + i + '"><em class="' + (tmp ? 'tmp' : 'rec') + '">' + (tmp ? '🕒 ใบรับเงินชั่วคราว' + (par ? ' (บางส่วน)' : '') + (done ? ' · มีใบเสร็จแล้ว' : '') : '✓ ใบเสร็จรับเงิน (อย่างย่อ)') + '</em><b>ห้อง ' + esc(x.room) + ' · ฿' + baht(x.net) + '</b><small>' + esc(x.no) + ' · ' + esc(x.month) + ' · ' + esc(when(x.at)) + '</small></button>';
     }).join('');
   }
   RcStore.all().then(function (a) { items = a; render(); }).catch(function () { items = []; render(); });

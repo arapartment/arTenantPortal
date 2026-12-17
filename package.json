@@ -1,0 +1,6 @@
+{
+  "name": "arapart-tenant-portal",
+  "private": true,
+  "scripts": { "build": "node tools/build.js", "test": "node --test tests/logic.test.js", "check": "npm run build && npm test" },
+  "devDependencies": { "acorn": "8.18.0", "esbuild": "0.28.2" }
+}

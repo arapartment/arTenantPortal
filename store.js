@@ -1,4 +1,4 @@
-/* ARapart Tenant Portal — store.js (v1.40.0)
+/* ARapart Tenant Portal — store.js (v1.97.36)
  * เก็บรูปใบเสร็จไว้ในเครื่อง (IndexedDB ของหน้าครอบ) เพื่อเปิด/พิมพ์ตอนออฟไลน์ผ่าน offline.html
  * หน้าเว็บด้านใน (Apps Script) ส่งรูปมาทาง postMessage หลังเปิดใบเสร็จ · ออกจากระบบเอง = ล้างทั้งหมด
  * เก็บสูงสุด 60 ใบ · 60 วัน · เฉพาะรูป PNG ไม่เกิน 2 MB
@@ -31,7 +31,7 @@ window.RcStore = (function () {
   }
   function put(d) {
     var b = d && d.blob, no = String(d && d.no || '');
-    if (!(b instanceof Blob) || b.type !== 'image/png' || b.size > 2097152 || !/^(REC|TMP)-[\w-]{1,40}$/.test(no)) return Promise.resolve(false);
+    if (!(b instanceof Blob) || b.type !== 'image/png' || b.size > 2097152 || !/^(REC|TMP|PAR)-[\w-]{1,40}$/.test(no)) return Promise.resolve(false);
     var rec = { no: no, room: String(d.room || '').slice(0, 10), month: String(d.month || '').slice(0, 30), tenant: String(d.tenant || '').slice(0, 60), net: Number(d.net) || 0, at: String(d.at || '').slice(0, 25), saved: Date.now(), blob: b };
     return tx('readwrite', function (st) { st.put(rec); }).then(prune).then(function () { return true; });
   }
