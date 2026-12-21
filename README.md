@@ -1,4 +1,4 @@
-# ARapart Tenant Portal v1.97.40
+# ARapart Tenant Portal v1.97.43
 
 > **ขึ้นระบบจากโฟลเดอร์ `dist/apps-script/`** · แก้โค้ดที่ `apps-script/` แล้วรัน `npm install` (ครั้งแรก) และ `npm run build`
 เว็บให้ผู้เช่า login ตรวจสอบบิล/การชำระเงินของห้องตัวเอง และขอเปลี่ยนเบอร์โทร
