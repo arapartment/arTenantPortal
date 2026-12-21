@@ -64,10 +64,10 @@
 <div id="ib" hidden><button type="button" id="ibX" aria-label="close">✕</button><img src="icon-192.png" alt="" width="40" height="40"><span><b id="ibN">ARapart</b><small id="ibT"></small></span><button type="button" id="ibGo"></button></div>
 <div id="hw" hidden role="dialog" aria-modal="true"><div class="sh"><h2 id="hwT"></h2><div id="hwB"></div><button type="button" id="hwOk"></button></div></div>
 <iframe id="f" title="ARapart Tenant Portal" referrerpolicy="no-referrer" hidden></iframe>
-<script src="config.js?v=1.97.40"></script>
+<script src="config.js?v=1.97.42"></script>
 <!-- [v1.93.1] store.js โหลดแบบ defer ต่อไป · printer.js กลับมาโหลดแบบปกติ (ตัวพิมพ์ต้องพร้อมก่อนรับข้อความสั่งพิมพ์จากเว็บด้านใน) -->
-<script src="store.js?v=1.97.40" defer></script>
-<script src="printer.js?v=1.97.40"></script>
+<script src="store.js?v=1.97.42" defer></script>
+<script src="printer.js?v=1.97.42"></script>
 <script>
 /* [v1.25.0] ติดตั้งทางลัดลงมือถือ (PWA)
  * - Android/Chrome/Edge: จับ beforeinstallprompt → แถบเชิญบนสุด + ปุ่ม "ติดตั้ง" เปิดหน้าต่างติดตั้งของระบบ
@@ -205,7 +205,7 @@ var PWA = (function () {
     if (d.type !== 'arapart-install') return;
     install(d.lang === 'en' || d.lang === 'my' || d.lang === 'th' ? d.lang : lang);
   });
-  if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js?v=1.97.40').catch(function () {}); });
+  if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js?v=1.97.42').catch(function () {}); });
   return { ready: function () { loaded = true; refresh(); } };
 })();
 </script>
