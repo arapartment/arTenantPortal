@@ -274,10 +274,11 @@ window.RcPrinter = (function () {
     function connect() {
       step(2, '☝️ แตะชื่อ ' + name, 'ในกรอบด้านบน แล้วกดปุ่ม "จับคู่"', '');
       pickBle().then(function (d) { return limit(d.gatt.connect(), 15000).then(function () { d.gatt.disconnect(); }); }).then(function () {
-        step(3, '✅ พร้อมพิมพ์แล้ว', '', ''); q('.x').hidden = true; tell();
+        step(3, '✅ พร้อมพิมพ์แล้ว', '', ''); q('.x').hidden = true; if (stateFn) stateFn('ok'); tell();
         var b = wz && wz.blob;
         setTimeout(function () { close(); if (b) auto(b); }, 1200);
-      }, function () {
+      }, function (e) {
+        if (stateFn) stateFn(e && e.name === 'NotFoundError' ? 'cancel' : 'fail');      // ผลการต่อ → เว็บด้านในส่งแจ้งเตือน
         bleDev = null; tell();
         step(1, 'ยังต่อไม่ได้', 'เปิดเครื่องพิมพ์ให้ไฟติด แล้ววางไว้ใกล้มือถือ', '🔁 ลองอีกครั้ง');
       });
