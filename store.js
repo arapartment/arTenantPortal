@@ -1,4 +1,4 @@
-/* ARapart Tenant Portal — store.js (v1.104.0)
+/* ARapart Tenant Portal — store.js (v1.105.0)
  * เก็บรูปใบเสร็จไว้ในเครื่อง (IndexedDB ของหน้าครอบ) เพื่อเปิด/พิมพ์ตอนออฟไลน์ผ่าน offline.html
  * หน้าเว็บด้านใน (Apps Script) ส่งรูปมาทาง postMessage หลังเปิดใบเสร็จ · ออกจากระบบเอง = ล้างทั้งหมด
  * เก็บสูงสุด 60 ใบ · 60 วัน · เฉพาะรูป PNG ไม่เกิน 2 MB
