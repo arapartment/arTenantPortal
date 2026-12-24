@@ -1,9 +1,9 @@
-/* ARapart Tenant Portal — sw.js (v1.100.0)
+/* ARapart Tenant Portal — sw.js (v1.103.0)
  * ตัวช่วยของหน้าครอบ (GitHub Pages): ทำให้ติดตั้งลงหน้าจอหลักได้เสถียร + ไอคอน/หน้าครอบโหลดเร็วขึ้น
  * [v1.40.0] แคช offline.html + store.js ไว้ด้วย → เน็ตหลุดก็เปิดหน้า "ใบเสร็จในเครื่อง" แล้วพิมพ์ใบเสร็จที่เก็บไว้ได้
  * ไม่แตะคำขอไปยัง Apps Script / LINE / Google เลย (เฉพาะไฟล์ของ origin นี้) และไม่แคช config.js (เก็บ APP_URL)
  */
-const V = 'arapart-shell-1.100.0';
+const V = 'arapart-shell-1.103.0';
 const SLOW_MS = 3500;   // [v1.93.0] เครือข่ายช้าเกินนี้ → เปิดหน้าครอบจากแคชก่อน (ถ้ามีแคช) · ไม่มีแคช = รอเครือข่ายตามเดิม
 const SHELL = ['index.html', 'offline.html', 'store.js', 'printer.js', 'printer.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'favicon-32.png'];
 
@@ -37,12 +37,12 @@ self.addEventListener('fetch', e => {
     e.respondWith(shellFirst(r, key));
     return;
   }
-  if (/\/store\.js$/.test(u.pathname)) {               // store.js: เครือข่ายก่อน (อัปเดตทัน) · ออฟไลน์ใช้ที่แคช
-    e.respondWith(fetch(r).then(res => { if (res.ok) { const cp = res.clone(); caches.open(V).then(c => c.put('store.js', cp)); } return res; }).catch(() => caches.match('store.js')));
-    return;
-  }
-  if (/\/printer\.js$/.test(u.pathname)) {             // printer.js: เครือข่ายก่อน · ออฟไลน์ใช้ที่แคช
-    e.respondWith(fetch(r).then(res => { if (res.ok) { const cp = res.clone(); caches.open(V).then(c => c.put('printer.js', cp)); } return res; }).catch(() => caches.match('printer.js')));
+  const js = u.pathname.match(/\/(store|printer)\.js$/);
+  if (js) {                                            // [v1.101.0] store.js / printer.js: URL มี ?v=เวอร์ชัน → แคชก่อน (ไม่ต้องรอเครือข่ายทุกครั้งที่เปิด) · ออฟไลน์ใช้ชุดที่แคชตอนติดตั้ง
+    e.respondWith(caches.open(V).then(c => c.match(r).then(hit => hit || fetch(r).then(res => {
+      if (res.ok && u.search) c.put(r, res.clone());
+      return res;
+    }).catch(() => c.match(js[1] + '.js')))));
     return;
   }
   if (/\.(png|webmanifest)$/.test(u.pathname)) {       // ไอคอน/manifest: แคชก่อน

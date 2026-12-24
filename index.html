@@ -64,10 +64,9 @@
 <div id="ib" hidden><button type="button" id="ibX" aria-label="close">✕</button><img src="icon-192.png" alt="" width="40" height="40"><span><b id="ibN">ARapart</b><small id="ibT"></small></span><button type="button" id="ibGo"></button></div>
 <div id="hw" hidden role="dialog" aria-modal="true"><div class="sh"><h2 id="hwT"></h2><div id="hwB"></div><button type="button" id="hwOk"></button></div></div>
 <iframe id="f" title="ARapart Tenant Portal" referrerpolicy="no-referrer" hidden></iframe>
-<script src="config.js?v=1.100.0"></script>
-<!-- [v1.93.1] store.js โหลดแบบ defer ต่อไป · printer.js กลับมาโหลดแบบปกติ (ตัวพิมพ์ต้องพร้อมก่อนรับข้อความสั่งพิมพ์จากเว็บด้านใน) -->
-<script src="store.js?v=1.100.0" defer></script>
-<script src="printer.js?v=1.100.0"></script>
+<script src="config.js?v=1.103.0"></script>
+<!-- [v1.101.0] store.js โหลดแบบ defer · printer.js ย้ายไปท้ายหน้า เพื่อไม่ให้ขวางการเริ่มโหลดเว็บด้านใน (iframe) -->
+<script src="store.js?v=1.103.0" defer></script>
 <script>
 /* [v1.25.0] ติดตั้งทางลัดลงมือถือ (PWA)
  * - Android/Chrome/Edge: จับ beforeinstallprompt → แถบเชิญบนสุด + ปุ่ม "ติดตั้ง" เปิดหน้าต่างติดตั้งของระบบ
@@ -168,7 +167,7 @@ var PWA = (function () {
   window.addEventListener('beforeinstallprompt', function (e) { ev = e; refresh(); });   // [v1.82.0] ไม่ preventDefault แล้ว (เดิมขึ้นคำเตือน "Banner not shown" ใน Console) · ปุ่มติดตั้งยังเรียก ev.prompt() ตามเดิม
   window.addEventListener('appinstalled', function () { set(KOK, '1'); ev = null; setBar(false); });
   // ปุ่ม "ติดตั้งลงหน้าจอหลัก" ในเว็บ (iframe ซ้อนใน Apps Script) ส่งคำขอขึ้นมา
-  window.addEventListener('message', function (m) {
+  window.addEventListener('message', function onMsg(m) {
     if (!/^https:\/\/([\w-]+\.)*(googleusercontent\.com|google\.com)$/.test(m.origin || '')) return;
     // [v1.97.24] (S4) ต้องมี nonce ที่หน้านี้สร้างให้เฟรมของตัวเองตอนเปิด (?n=) · เพจอื่นที่ฝังหน้านี้ไม่รู้ค่านี้
     if (!m.data || !NONCE || m.data.n !== NONCE) return;
@@ -181,6 +180,8 @@ var PWA = (function () {
     if (!inside) return;
     var d = m.data; if (!d) return;
     if (typeof d.type === 'string' && d.type.indexOf('arapart-bt-') === 0) {   // [v1.60.2] หน้าต่างเครื่องพิมพ์เปิด/ปิด → บอกเว็บด้านใน (กันจอเป็นสีเข้มค้างหลังกด "ข้ามไปก่อน")
+      // [v1.101.0] printer.js ยังโหลดไม่เสร็จ → รอแล้วทำคำสั่งเดิมอีกครั้ง
+      if (!window.RcPrinter) { document.addEventListener('DOMContentLoaded', function () { onMsg(m); }, { once: true }); return; }
       RcPrinter.onUi(function (open) { try { m.source.postMessage({ type: 'arapart-bt-ui', open: open === true }, m.origin); } catch (e) {} });
     }
     if (d.type === 'arapart-name' && d.name) { var n = String(d.name).slice(0, 60); set('arapart_name', n); $('ibN').textContent = n; return; }
@@ -205,7 +206,7 @@ var PWA = (function () {
     if (d.type !== 'arapart-install') return;
     install(d.lang === 'en' || d.lang === 'my' || d.lang === 'th' ? d.lang : lang);
   });
-  if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js?v=1.100.0').catch(function () {}); });
+  if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js?v=1.103.0').catch(function () {}); });
   return { ready: function () { loaded = true; refresh(); } };
 })();
 </script>
@@ -285,5 +286,6 @@ var PWA = (function () {
     }
   })();
 </script>
+<script src="printer.js?v=1.103.0"></script>
 </body>
 </html>
