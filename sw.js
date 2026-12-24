@@ -1,9 +1,9 @@
-/* ARapart Tenant Portal — sw.js (v1.103.0)
+/* ARapart Tenant Portal — sw.js (v1.104.0)
  * ตัวช่วยของหน้าครอบ (GitHub Pages): ทำให้ติดตั้งลงหน้าจอหลักได้เสถียร + ไอคอน/หน้าครอบโหลดเร็วขึ้น
  * [v1.40.0] แคช offline.html + store.js ไว้ด้วย → เน็ตหลุดก็เปิดหน้า "ใบเสร็จในเครื่อง" แล้วพิมพ์ใบเสร็จที่เก็บไว้ได้
  * ไม่แตะคำขอไปยัง Apps Script / LINE / Google เลย (เฉพาะไฟล์ของ origin นี้) และไม่แคช config.js (เก็บ APP_URL)
  */
-const V = 'arapart-shell-1.103.0';
+const V = 'arapart-shell-1.104.0';
 const SLOW_MS = 3500;   // [v1.93.0] เครือข่ายช้าเกินนี้ → เปิดหน้าครอบจากแคชก่อน (ถ้ามีแคช) · ไม่มีแคช = รอเครือข่ายตามเดิม
 const SHELL = ['index.html', 'offline.html', 'store.js', 'printer.js', 'printer.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'favicon-32.png'];
 
