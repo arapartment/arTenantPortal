@@ -260,10 +260,10 @@ window.RcPrinter = (function () {
     var el = document.createElement('div'), name = prefs().name || 'เครื่องพิมพ์';
     el.setAttribute('role', 'dialog');
     el.style.cssText = 'position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;font:18px/1.45 system-ui,sans-serif';
-    el.innerHTML = '<div style="width:100%;max-width:420px;max-height:100%;overflow:auto;box-sizing:border-box;background:#fff;color:#111;border-radius:20px;padding:16px 16px calc(14px + env(safe-area-inset-bottom,0px));text-align:center">' +
+    el.innerHTML = '<div style="width:100%;max-width:420px;max-height:100%;overflow:auto;box-sizing:border-box;background:#F3F4FB;color:#25243A;border-radius:20px;padding:16px 16px calc(14px + env(safe-area-inset-bottom,0px));text-align:center">' +
       '<div class="s" style="font-size:14px;color:#666"></div><div class="h" style="font-size:23px;font-weight:800;margin:4px 0" aria-live="polite"></div><div class="d"></div>' +
-      '<button type="button" class="go" style="width:100%;min-height:76px;margin-top:12px;border:0;border-radius:14px;background:#0f766e;color:#fff;font:800 21px system-ui,sans-serif"></button>' +
-      '<button type="button" class="x" style="margin-top:8px;min-height:44px;border:0;background:none;color:#666;font:16px system-ui,sans-serif;text-decoration:underline">ข้ามไปก่อน</button></div>';
+      '<button type="button" class="go" style="width:100%;min-height:76px;margin-top:12px;border:0;border-bottom:4px solid #1E2963;border-radius:16px;background:#2F3E8F;color:#fff;font:700 21px system-ui,sans-serif"></button>' +
+      '<button type="button" class="x" style="margin-top:8px;min-height:44px;border:0;background:none;color:#55546B;font:18px system-ui,sans-serif">ข้ามไปก่อน</button></div>';
     var q = function (s) { return el.querySelector(s); };
     function step(n, h, d, btn) {
       var low = n === 2, box = el.firstChild;   // [v1.68.0] ขั้นที่ 2 กรอบสแกนของ Chrome กินครึ่งบน → ลงไปอยู่ล่างจอ
@@ -305,7 +305,7 @@ window.RcPrinter = (function () {
     if (state() === 'off' && !picking) { wizard(false, blob); return; }
     var n = document.createElement('div');
     n.setAttribute('role', 'status');
-    n.style.cssText = 'position:fixed;z-index:99998;left:12px;right:12px;bottom:16px;padding:16px;border-radius:14px;background:#0f766e;color:#fff;font:700 18px system-ui,sans-serif;text-align:center';
+    n.style.cssText = 'position:fixed;z-index:99998;left:12px;right:12px;bottom:16px;padding:16px;border-radius:14px;background:#2F3E8F;color:#fff;font:700 18px system-ui,sans-serif;text-align:center';
     n.textContent = 'กำลังพิมพ์เอกสาร…';
     document.body.appendChild(n);
     print(blob).then(function () { n.textContent = 'พิมพ์แล้ว'; setTimeout(function () { n.remove(); }, 2000); },
@@ -317,7 +317,7 @@ window.RcPrinter = (function () {
     if (state() !== 'ready') { wizard(false); return; }
     var n = document.createElement('div');
     n.setAttribute('role', 'status');
-    n.style.cssText = 'position:fixed;z-index:99998;left:12px;right:12px;bottom:16px;padding:16px;border-radius:14px;background:#0f766e;color:#fff;font:700 18px system-ui,sans-serif;text-align:center';
+    n.style.cssText = 'position:fixed;z-index:99998;left:12px;right:12px;bottom:16px;padding:16px;border-radius:14px;background:#2F3E8F;color:#fff;font:700 18px system-ui,sans-serif;text-align:center';
     n.textContent = 'กำลังทดสอบการพิมพ์…';
     document.body.appendChild(n);
     print('text').then(function () { n.textContent = 'ส่งไปเครื่องพิมพ์แล้ว'; setTimeout(function () { n.remove(); }, 2000); },
@@ -329,8 +329,12 @@ window.RcPrinter = (function () {
     '#rp>div{background:#fff;color:#111;border-radius:14px;padding:14px;width:100%;max-width:360px;max-height:100%;overflow:auto;font:15px/1.5 system-ui,sans-serif}' +
     '#rp img{display:block;max-width:100%;max-height:34vh;margin:0 auto 10px;border:1px solid #ddd}' +
     '#rp label{display:block;margin-top:8px}#rp input,#rp button,#rp select{box-sizing:border-box;width:100%;font:inherit;padding:11px;margin-top:8px;border:1px solid #bbb;border-radius:10px;background:#fff;color:#111}' +
-    '#rp .go{background:#0f766e;border-color:#0f766e;color:#fff;font-weight:700;font-size:18px}' +
-    '#rp .msg{min-height:1.5em;margin-top:8px;text-align:center}#rp details{margin-top:8px;font-size:13px}';
+    '#rp .go{background:#2F3E8F;border-color:#2F3E8F;color:#fff;font-weight:700;font-size:18px}' +
+    '#rp .msg{min-height:1.5em;margin-top:8px;text-align:center}#rp details{margin-top:8px;font-size:15px}' +
+    '#rp>div{background:#F3F4FB;color:#25243A;border-radius:20px;padding:18px;font:18px/1.5 "IBM Plex Sans Thai Looped",system-ui,sans-serif}' +
+    '#rp input,#rp select{min-height:56px;border:2px solid #55546B;border-radius:14px}' +
+    '#rp button{min-height:52px;border:2px solid #2F3E8F;border-radius:16px;color:#2F3E8F}' +
+    '#rp .go{min-height:58px;border:0;border-bottom:4px solid #1E2963;background:#2F3E8F;color:#fff}';
   function dialog(blob, note) {
     var old = document.getElementById('rp'); if (old) old.remove();
     if (!document.getElementById('rpCss')) { var st = document.createElement('style'); st.id = 'rpCss'; st.textContent = CSS; document.head.appendChild(st); }
@@ -347,7 +351,7 @@ window.RcPrinter = (function () {
       '<button type="button" class="t">พิมพ์ทดสอบ</button><button type="button" class="f">เปลี่ยนเครื่องพิมพ์</button>' +
       '<p>BLE: เปิดเครื่องพิมพ์ บลูทูธ และตำแหน่ง (Location) ของมือถือ → กดพิมพ์ → เลือกเครื่อง · แบบจับคู่แล้ว: จับคู่ในตั้งค่าบลูทูธของ Android ก่อน (รหัส 0000 หรือ 1234)</p></details>' +
       '<button type="button" class="alt" hidden></button>' +
-      '<button type="button" class="x">ปิด</button></div>';
+      '<button type="button" class="x"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="vertical-align:-3px;margin-right:6px"><path d="M6 6l12 12M18 6L6 18"/></svg>ปิด</button></div>';
     var q = function (s) { return box.querySelector(s); }, msg = q('.msg');
     if (blob) q('img').src = url;
     q('.m').value = p.mode; q('.w').value = String(p.width); q('.sx').value = String(p.shift); q('.n').value = p.name; if (note) msg.textContent = note;
