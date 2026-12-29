@@ -191,7 +191,7 @@ window.RcPrinter = (function () {
     el.innerHTML = '<div class="pt"></div>' +
       '<div style="width:80%;max-width:320px;height:10px;border-radius:5px;background:rgba(255,255,255,.25);overflow:hidden"><i class="pb" style="display:block;height:100%;width:0;background:#2dd4bf;transition:width .2s"></i></div>' +
       '<div class="pw" hidden style="font:500 16px/1.5 system-ui,sans-serif;color:#fde68a;max-width:320px"></div>' +
-      '<button type="button" class="px" style="margin-top:8px;padding:14px 36px;border:0;border-radius:12px;background:#dc2626;color:#fff;font:700 20px system-ui,sans-serif">หยุดพิมพ์</button>';
+      '<button type="button" class="px" style="margin-top:8px;padding:14px 36px;border:0;border-radius:16px;background:#fff;color:#2F3E8F;font:700 20px system-ui,sans-serif"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px;margin-right:6px"><path d="M7 7h10v10H7z"/></svg>หยุดพิมพ์</button>';
     var t = el.querySelector('.pt'), bar = el.querySelector('.pb'), w = el.querySelector('.pw'), x = el.querySelector('.px');
     function alive() { last = Date.now(); w.hidden = true; }
     function note(msg) { t.textContent = msg; alive(); }
@@ -263,13 +263,13 @@ window.RcPrinter = (function () {
     el.innerHTML = '<div style="width:100%;max-width:420px;max-height:100%;overflow:auto;box-sizing:border-box;background:#F3F4FB;color:#25243A;border-radius:20px;padding:16px 16px calc(14px + env(safe-area-inset-bottom,0px));text-align:center">' +
       '<div class="s" style="font-size:14px;color:#666"></div><div class="h" style="font-size:23px;font-weight:800;margin:4px 0" aria-live="polite"></div><div class="d"></div>' +
       '<button type="button" class="go" style="width:100%;min-height:76px;margin-top:12px;border:0;border-bottom:4px solid #1E2963;border-radius:16px;background:#2F3E8F;color:#fff;font:700 21px system-ui,sans-serif"></button>' +
-      '<button type="button" class="x" style="margin-top:8px;min-height:44px;border:0;background:none;color:#55546B;font:18px system-ui,sans-serif">ข้ามไปก่อน</button></div>';
+      '<button type="button" class="x" style="margin-top:8px;min-height:48px;border:0;background:none;color:#55546B;font:18px system-ui,sans-serif"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px;margin-right:6px"><path d="M6 6l12 12M18 6L6 18"/></svg>ข้ามไปก่อน</button></div>';
     var q = function (s) { return el.querySelector(s); };
     function step(n, h, d, btn) {
       var low = n === 2, box = el.firstChild;   // [v1.68.0] ขั้นที่ 2 กรอบสแกนของ Chrome กินครึ่งบน → ลงไปอยู่ล่างจอ
       el.style.alignItems = low ? 'flex-end' : 'center'; el.style.padding = low ? '0' : '16px';
       box.style.maxWidth = low ? 'none' : '420px'; box.style.borderRadius = low ? '20px 20px 0 0' : '20px';
-      q('.s').textContent = 'ขั้นที่ ' + n + ' จาก 3'; q('.h').textContent = h; q('.d').textContent = d; q('.d').innerHTML = q('.d').innerHTML.replace('⏻', '<svg viewBox="0 0 24 24" width="1.3em" height="1.3em" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" role="img" aria-label="เปิด/ปิด" style="vertical-align:-.3em"><path d="M12 3v9M6.6 6.8a8 8 0 1 0 10.8 0"/></svg>');   /* [v1.71.0] ฟอนต์มือถือบางรุ่นไม่มีสัญลักษณ์ปุ่มเปิด จึงวาดเอง */ q('.go').hidden = !btn; q('.go').textContent = btn || ''; }
+      q('.s').textContent = 'ขั้นที่ ' + n + ' จาก 3'; q('.h').textContent = h; q('.d').textContent = d; q('.d').innerHTML = q('.d').innerHTML.replace('⏻', '<svg viewBox="0 0 24 24" width="1.3em" height="1.3em" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" role="img" aria-label="เปิด/ปิด" style="vertical-align:-.3em"><path d="M12 3v9M6.6 6.8a8 8 0 1 0 10.8 0"/></svg>');   /* [v1.71.0] ฟอนต์มือถือบางรุ่นไม่มีสัญลักษณ์ปุ่มเปิด จึงวาดเอง */ q('.go').hidden = !btn; q('.go').textContent = btn || ''; if (btn) q('.go').insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px;margin-right:6px"><path d="M5 12l5 5 9-10"/></svg>'); }
     function close() { el.remove(); wz = null; ui(false); }
     function connect() {
       step(2, 'แตะชื่อ ' + name, 'ในกรอบด้านบน แล้วกดปุ่ม "จับคู่"', '');
@@ -334,21 +334,22 @@ window.RcPrinter = (function () {
     '#rp>div{background:#F3F4FB;color:#25243A;border-radius:20px;padding:18px;font:18px/1.5 "IBM Plex Sans Thai Looped",system-ui,sans-serif}' +
     '#rp input,#rp select{min-height:56px;border:2px solid #55546B;border-radius:14px}' +
     '#rp button{min-height:52px;border:2px solid #2F3E8F;border-radius:16px;color:#2F3E8F}' +
-    '#rp .go{min-height:58px;border:0;border-bottom:4px solid #1E2963;background:#2F3E8F;color:#fff}';
+    '#rp .go{min-height:58px;border:0;border-bottom:4px solid #1E2963;background:#2F3E8F;color:#fff}' +
+    '#rp b{font-family:Anuphan,system-ui,sans-serif}#rp .x{border:0;background:none;color:#55546B}';
   function dialog(blob, note) {
     var old = document.getElementById('rp'); if (old) old.remove();
     if (!document.getElementById('rpCss')) { var st = document.createElement('style'); st.id = 'rpCss'; st.textContent = CSS; document.head.appendChild(st); }
     var box = document.createElement('div'), p = prefs(), url = blob ? URL.createObjectURL(blob) : '';
     box.id = 'rp';
     box.innerHTML = '<div role="dialog" aria-modal="true">' + (blob ? '<img alt="เอกสาร">' : '<b>ตั้งค่าเครื่องพิมพ์</b>') +
-      '<button type="button" class="go">' + (blob ? 'พิมพ์ใบนี้' : 'พิมพ์ทดสอบ') + '</button><div class="msg" aria-live="polite"></div>' +
+      '<button type="button" class="go">' + '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px;margin-right:6px"><path d="M7 9V3h10v6M7 18H4v-7h16v7h-3M7 14h10v7H7z"/></svg>' + (blob ? 'พิมพ์ใบนี้' : 'พิมพ์ทดสอบ') + '</button><div class="msg" aria-live="polite"></div>' +
       '<details' + (blob ? '' : ' open') + '><summary>ตั้งค่าเครื่องพิมพ์ / วิธีใช้</summary>' +
       '<select class="m" aria-label="การเชื่อมต่อ"><option value="ble">บลูทูธ BLE (ไม่ต้องจับคู่) — แนะนำ</option><option value="serial">บลูทูธ (จับคู่แล้ว)</option><option value="usb">สาย USB (OTG)</option></select>' +
       '<select class="w" aria-label="ขนาดกระดาษ"><option value="384">กระดาษ 58 มม.</option><option value="576">กระดาษ 80 มม.</option></select>' +
       '<label>ภาพใบเสร็จ: เลื่อนซ้าย/ขวา<select class="sx"><option value="-16">เลื่อนซ้าย 2 มม.</option><option value="-12">เลื่อนซ้าย 1.5 มม.</option><option value="-8">เลื่อนซ้าย 1 มม.</option><option value="-4">เลื่อนซ้าย 0.5 มม.</option><option value="0">ตรงกลาง (ค่าเริ่มต้น)</option><option value="4">เลื่อนขวา 0.5 มม.</option><option value="8">เลื่อนขวา 1 มม.</option><option value="12">เลื่อนขวา 1.5 มม.</option><option value="16">เลื่อนขวา 2 มม.</option></select></label>' +
       '<label>ชื่อเครื่องพิมพ์ (BLE)<input class="n" type="text" maxlength="40" autocomplete="off"></label>' +
-      '<button type="button" class="pair">จับคู่อัตโนมัติ</button>' +
-      '<button type="button" class="t">พิมพ์ทดสอบ</button><button type="button" class="f">เปลี่ยนเครื่องพิมพ์</button>' +
+      '<button type="button" class="pair"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px;margin-right:6px"><path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7"/></svg>จับคู่อัตโนมัติ</button>' +
+      '<button type="button" class="t"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px;margin-right:6px"><path d="M7 9V3h10v6M7 18H4v-7h16v7h-3M7 14h10v7H7z"/></svg>พิมพ์ทดสอบ</button><button type="button" class="f"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px;margin-right:6px"><path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7"/></svg>เปลี่ยนเครื่องพิมพ์</button>' +
       '<p>BLE: เปิดเครื่องพิมพ์ บลูทูธ และตำแหน่ง (Location) ของมือถือ → กดพิมพ์ → เลือกเครื่อง · แบบจับคู่แล้ว: จับคู่ในตั้งค่าบลูทูธของ Android ก่อน (รหัส 0000 หรือ 1234)</p></details>' +
       '<button type="button" class="alt" hidden></button>' +
       '<button type="button" class="x"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="vertical-align:-3px;margin-right:6px"><path d="M6 6l12 12M18 6L6 18"/></svg>ปิด</button></div>';
@@ -375,7 +376,7 @@ window.RcPrinter = (function () {
         // [v1.56.1] ต่อไม่ได้ → ปุ่มลองอีกวิธีในแตะเดียว
         var other = q('.m').value === 'ble' ? 'serial' : 'ble';
         if (has(other)) {
-          var a = q('.alt'); a.hidden = false; a.textContent = other === 'ble' ? 'ลองแบบ BLE (ไม่ต้องจับคู่)' : 'ลองแบบจับคู่แล้ว';
+          var a = q('.alt'); a.hidden = false; a.textContent = other === 'ble' ? 'ลองแบบ BLE (ไม่ต้องจับคู่)' : 'ลองแบบจับคู่แล้ว'; a.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px;margin-right:6px"><path d="M5 12l5 5 9-10"/></svg>');
           a.onclick = function () { q('.m').value = other; q('.m').onchange(); run(src); };
         }
       }).then(function () { bs.forEach(function (b) { b.disabled = false; }); });

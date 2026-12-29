@@ -16,10 +16,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ARapart">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@600;700&family=IBM+Plex+Sans+Thai+Looped:wght@400;600;700&display=swap" media="print" onload="this.media='all'">
 <style>
   html,body{margin:0;height:100%;overscroll-behavior:none;background:#2F3E8F;font-family:system-ui,sans-serif}
   /* [v1.30.0] แก้เว็บถูกตัดเหลือ 150px: iframe เป็น replaced element — height:auto ไม่ยืดตาม top/bottom จึงได้ความสูงมาตรฐาน 150px · กำหนดความสูงชัดเจนแทน */
-  iframe{position:fixed;left:0;right:0;top:var(--bn,0px);width:100%;height:calc(100% - var(--bn,0px));border:0;background:#F8FAFC;display:block}
+  iframe{position:fixed;left:0;right:0;top:var(--bn,0px);width:100%;height:calc(100% - var(--bn,0px));border:0;background:#F3F4FB;display:block}
   @supports (height:100dvh){iframe{height:calc(100dvh - var(--bn,0px))}}
   #err,#lmsg{color:#fff;padding:24px;text-align:center}
   #lmsg a{color:#fff}
@@ -33,14 +34,14 @@
   #pct{font-size:44px}
   #splash b{font-size:22px;letter-spacing:.3px}
   /* แถบเชิญติดตั้งทางลัด (บนสุด · ดัน iframe ลงมา) */
-  #ib{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;background:#0F172A;color:#fff;font-size:14px;line-height:1.3}
+  #ib{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;background:#25243A;color:#fff;font-size:14px;line-height:1.3}
   #ib img{width:40px;height:40px;border-radius:10px;flex:none}
   #ib span{flex:1;min-width:0}
   #ib span b,#ib span small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #ib span small{font-size:12px;color:#CBD5E1}
   #ib button{font:inherit;border:0;border-radius:9999px;cursor:pointer}
   #ibGo{background:#2F3E8F;color:#fff;font-weight:700;padding:9px 12px;border-radius:10px!important;flex:none}
-  #ibX{background:transparent;color:#CBD5E1;font-size:18px;line-height:1;width:28px;height:32px;padding:0;flex:none}
+  #ibX{white-space:nowrap;background:transparent;color:#CBD5E1;font-size:18px;line-height:1;min-width:48px;height:48px;padding:0;flex:none}
   /* หน้าต่างวิธีติดตั้ง */
   #hw{position:fixed;inset:0;z-index:9;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center}
   #hw .sh{background:#fff;color:#1E293B;width:100%;max-width:520px;border-radius:16px 16px 0 0;padding:22px 22px calc(22px + env(safe-area-inset-bottom,0px));box-shadow:0 -12px 40px -8px rgba(15,23,42,.25);font-size:15px;line-height:1.55}
@@ -52,24 +53,38 @@
   #sw{position:fixed;inset:0;z-index:50;background:rgba(15,23,42,.65);display:flex;align-items:center;justify-content:center;padding:20px}
   #sw>div{background:#fff;border-radius:16px;padding:14px;width:100%;max-width:340px;display:flex;flex-direction:column;gap:10px}
   #sw img{max-width:100%;max-height:60vh;object-fit:contain;border:1px solid #E2E8F0}
-  #sw button{border:0;border-radius:10px;padding:12px;font:700 15px system-ui,sans-serif;background:#E2E8F0;color:#0F172A}
+  #sw button{border:0;border-radius:10px;padding:12px;font:700 15px system-ui,sans-serif;background:#E2E8F0;color:#25243A}
   #sw button.go{background:#2F3E8F;color:#fff}
   /* [v1.40.0] ออฟไลน์: ปุ่มลอย "ใบเสร็จในเครื่อง" + หน้าจอแจ้งตอนเปิดเว็บไม่ได้ */
-  #ob{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:8;background:#0F172A;color:#fff;text-decoration:none;font:700 14px system-ui,sans-serif;padding:11px 16px;border-radius:9999px;box-shadow:0 6px 24px rgba(15,23,42,.4);white-space:nowrap}
+  #ob{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:8;background:#25243A;color:#fff;text-decoration:none;font:700 14px system-ui,sans-serif;padding:11px 16px;border-radius:9999px;box-shadow:0 6px 24px rgba(15,23,42,.4);white-space:nowrap}
   #lmsg .btn{display:inline-block;margin:6px;font:700 15px system-ui,sans-serif;background:#fff;color:#2F3E8F;border:0;border-radius:10px;padding:11px 16px;text-decoration:none;cursor:pointer}
+  /* ธีมตึกดินปั้น: ฟอนต์ ขนาด การ์ด ปุ่ม */
+  html,body{font-family:'IBM Plex Sans Thai Looped',system-ui,sans-serif}
+  #splash b,#hw h2{font-family:Anuphan,system-ui,sans-serif}
+  #err,#lmsg{font-size:18px;line-height:1.55} #lmsg small{font-size:15px}
+  #ib{font-size:16px} #ib span small{font-size:15px}
+  #ibGo{min-height:48px;border-radius:16px!important;font-size:16px!important}
+  #hw .sh{border-radius:20px 20px 0 0;color:#25243A;font-size:18px} #hw h2{font-size:22px}
+  #hwOk{min-height:58px;border-radius:16px;border-bottom:4px solid #1E2963;font-size:18px}
+  #sw>div{border-radius:20px}
+  #sw button{min-height:52px;border-radius:16px;font:700 18px 'IBM Plex Sans Thai Looped',system-ui,sans-serif;background:#fff;color:#55546B}
+  #sw button.go{min-height:58px;border-bottom:4px solid #1E2963;background:#2F3E8F;color:#fff}
+  #ob{min-height:48px;box-sizing:border-box;font:700 16px/26px 'IBM Plex Sans Thai Looped',system-ui,sans-serif}
+  #lmsg .btn{min-height:52px;box-sizing:border-box;border-radius:16px;font:700 18px/30px 'IBM Plex Sans Thai Looped',system-ui,sans-serif}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}button:active,a:active{transform:none!important}}
 </style>
 </head>
 <body>
 <div id="err" hidden>ยังไม่ได้ตั้งค่า APP_URL ในไฟล์ docs/config.js</div>
 <div id="lmsg" hidden></div>
-<a id="ob" href="offline.html" hidden>📴 เอกสารในเครื่อง</a>
+<a id="ob" href="offline.html" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>เอกสารในเครื่อง</a>
 <div id="splash" hidden><svg viewBox="0 0 100 114" width="120" aria-hidden="true"><path d="M12 6h76v102H12z"/><rect x="22" y="82" width="14" height="14" rx="3"/><rect x="43" y="82" width="14" height="14" rx="3"/><rect x="64" y="82" width="14" height="14" rx="3"/><rect x="22" y="60" width="14" height="14" rx="3"/><rect x="43" y="60" width="14" height="14" rx="3"/><rect x="64" y="60" width="14" height="14" rx="3"/><rect x="22" y="38" width="14" height="14" rx="3"/><rect x="43" y="38" width="14" height="14" rx="3"/><rect x="64" y="38" width="14" height="14" rx="3"/><rect x="22" y="16" width="14" height="14" rx="3"/><rect x="43" y="16" width="14" height="14" rx="3"/><rect x="64" y="16" width="14" height="14" rx="3"/></svg><strong id="pct" role="status">0%</strong><b>ARapart</b></div>
-<div id="ib" hidden><button type="button" id="ibX" aria-label="close">✕</button><img src="icon-192.png" alt="" width="40" height="40"><span><b id="ibN">ARapart</b><small id="ibT"></small></span><button type="button" id="ibGo"></button></div>
+<div id="ib" hidden><button type="button" id="ibX" aria-label="ปิด">ปิด</button><img src="icon-192.png" alt="" width="40" height="40"><span><b id="ibN">ARapart</b><small id="ibT"></small></span><button type="button" id="ibGo"></button></div>
 <div id="hw" hidden role="dialog" aria-modal="true"><div class="sh"><h2 id="hwT"></h2><div id="hwB"></div><button type="button" id="hwOk"></button></div></div>
 <iframe id="f" title="ARapart Tenant Portal" referrerpolicy="no-referrer" hidden></iframe>
-<script src="config.js?v=1.128.0"></script>
+<script src="config.js?v=1.130.0"></script>
 <!-- [v1.101.0] store.js โหลดแบบ defer · printer.js ย้ายไปท้ายหน้า เพื่อไม่ให้ขวางการเริ่มโหลดเว็บด้านใน (iframe) -->
-<script src="store.js?v=1.128.0" defer></script>
+<script src="store.js?v=1.130.0" defer></script>
 <script>
 /* [v1.25.0] ติดตั้งทางลัดลงมือถือ (PWA)
  * - Android/Chrome/Edge: จับ beforeinstallprompt → แถบเชิญบนสุด + ปุ่ม "ติดตั้ง" เปิดหน้าต่างติดตั้งของระบบ
@@ -81,6 +96,7 @@
 // [v1.97.24] (S4) รหัสสุ่มต่อการเปิดหน้า: ส่งให้เฟรมทาง ?n= · ข้อความจากเฟรมต้องแนบกลับมาให้ตรง
 var NONCE = (function () { try { var a = new Uint8Array(12); crypto.getRandomValues(a); return Array.prototype.map.call(a, function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); } catch (e) { return ''; } })();
 var PWA = (function () {
+  var OK_IC = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px;margin-right:6px"><path d="M5 12l5 5 9-10"/></svg>', ADD_IC = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px;margin-right:6px"><path d="M12 5v14M5 12h14"/></svg>';
   var T = {
     th: { bar: 'เช็คบิล · แจ้งชำระ · สนทนา', go: 'ติดตั้งหน้าจอลัด', ok: 'เข้าใจแล้ว', done: 'ติดตั้งแล้ว — เปิดจากไอคอนบนหน้าจอหลักได้เลย',
       iosT: 'เพิ่มลงหน้าจอโฮม (iPhone / iPad)', ios: ['แตะปุ่ม <b>แชร์</b> (ไอคอนสี่เหลี่ยมมีลูกศรชี้ขึ้น) ที่แถบด้านล่างหรือด้านบนของ Safari', 'เลื่อนลงแล้วแตะ <b>เพิ่มไปยังหน้าจอโฮม</b>', 'แตะ <b>เพิ่ม</b> มุมขวาบน'],
@@ -114,7 +130,7 @@ var PWA = (function () {
     var d = T[lg] || T[lang], list = d[kind], title = d[kind + 'T'];
     $('hwT').textContent = title;
     $('hwB').innerHTML = '<ol>' + list.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol>';
-    $('hwOk').textContent = d.ok; $('hw').hidden = false;
+    $('hwOk').textContent = d.ok; $('hwOk').insertAdjacentHTML('afterbegin', OK_IC); $('hw').hidden = false;
   }
   $('hwOk').onclick = function () { $('hw').hidden = true; };
   $('hw').onclick = function (e) { if (e.target === this) this.hidden = true; };
@@ -131,7 +147,7 @@ var PWA = (function () {
     sheet(isIos ? 'ios' : 'and', lg);
   }
   function alert2(msg) {          // แจ้งสั้น ๆ (ไม่ใช้ alert ของเบราว์เซอร์)
-    $('hwT').textContent = ''; $('hwB').innerHTML = '<p>' + msg + '</p>'; $('hwOk').textContent = (T[lang] || T.th).ok; $('hw').hidden = false;
+    $('hwT').textContent = ''; $('hwB').innerHTML = '<p>' + msg + '</p>'; $('hwOk').textContent = (T[lang] || T.th).ok; $('hwOk').insertAdjacentHTML('afterbegin', OK_IC); $('hw').hidden = false;
   }
   function refresh() {
     if (standalone || !mobile || get(KOK)) { setBar(false); return; }
@@ -140,7 +156,7 @@ var PWA = (function () {
     if (!loaded) return;                      // รอหน้าเว็บโหลดเสร็จก่อน ไม่ให้หน้าขยับระหว่างโหลด
     // [v1.33.0] แสดงบนมือถือเสมอ · เบราว์เซอร์ไม่มีหน้าต่างติดตั้ง = ปุ่มเปิดวิธีติดตั้งแทน
     var d = T[lang];
-    $('ibT').textContent = d.bar; $('ibGo').textContent = d.go; $('ibN').textContent = get('arapart_name') || 'ARapart';
+    $('ibT').textContent = d.bar; $('ibGo').textContent = d.go; $('ibGo').insertAdjacentHTML('afterbegin', ADD_IC); $('ibN').textContent = get('arapart_name') || 'ARapart';
     setBar(true);
   }
   $('ibGo').onclick = function () { install(lang); };
@@ -153,7 +169,7 @@ var PWA = (function () {
     var name = String(d.name || 'receipt').replace(/[^\w.-]/g, '_').slice(0, 60) + '.png';
     var file = new File([b], name, { type: 'image/png' }), url = URL.createObjectURL(b);
     var box = document.createElement('div'); box.id = 'sw';
-    box.innerHTML = '<div><img alt=""><button type="button" class="go">↗ แชร์ / Share</button><button type="button" class="no">ปิด / Close</button></div>';
+    box.innerHTML = '<div><img alt=""><button type="button" class="go"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px;margin-right:6px"><path d="M12 15V4M8 8l4-4 4 4M5 13v7h14v-7"/></svg>แชร์ / Share</button><button type="button" class="no"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px;margin-right:6px"><path d="M6 6l12 12M18 6L6 18"/></svg>ปิด / Close</button></div>';
     box.querySelector('img').src = url;
     function close() { URL.revokeObjectURL(url); box.remove(); try { m.source.postMessage({ type: 'arapart-share-done' }, m.origin); } catch (e) {} }   // [v1.82.0] บอกเว็บด้านในว่าแชร์จบแล้ว
     function save() { var a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
@@ -209,7 +225,7 @@ var PWA = (function () {
     if (d.type !== 'arapart-install') return;
     install(d.lang === 'en' || d.lang === 'my' || d.lang === 'th' ? d.lang : lang);
   });
-  if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js?v=1.128.0').catch(function () {}); });
+  if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js?v=1.130.0').catch(function () {}); });
   return { ready: function () { loaded = true; refresh(); } };
 })();
 </script>
@@ -224,7 +240,7 @@ var PWA = (function () {
     // [v1.40.0] ออฟไลน์: เปิดเว็บ (Apps Script) ไม่ได้ → แจ้ง + ทางเข้า "ใบเสร็จในเครื่อง" (พิมพ์ซ้ำได้) · กลับมาออนไลน์ → โหลดใหม่เอง
     function offlineScreen() {
       splash.hidden = true; f.hidden = true; ob.hidden = true;
-      show('📴 ไม่มีอินเทอร์เน็ตตอนนี้<br><small>เปิดเว็บเพื่อรับชำระไม่ได้ · ใบรับเงิน/ใบเสร็จที่เคยเปิดไว้พิมพ์ซ้ำได้</small><br><br><a class="btn" href="offline.html">🧾 ใบเสร็จในเครื่อง</a><button type="button" class="btn" id="retry">↻ ลองใหม่</button>');
+      show('ไม่มีอินเทอร์เน็ตตอนนี้<br><small>เปิดเว็บเพื่อรับชำระไม่ได้ · ใบรับเงิน/ใบเสร็จที่เคยเปิดไว้พิมพ์ซ้ำได้</small><br><br><a class="btn" href="offline.html"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px;margin-right:6px"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>ใบเสร็จในเครื่อง</a><button type="button" class="btn" id="retry"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px;margin-right:6px"><path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7"/></svg>ลองใหม่</button>');
       document.getElementById('retry').onclick = function () { location.reload(); };
     }
     window.addEventListener('online', function () { ob.hidden = true; if (!up) location.reload(); });
@@ -289,7 +305,7 @@ var PWA = (function () {
     }
   })();
 </script>
-<script src="printer.js?v=1.128.0"></script>
+<script src="printer.js?v=1.130.0"></script>
 <script>
 // เปอร์เซ็นต์โดยประมาณ (iframe ไม่บอกความคืบหน้าจริง) หยุดที่ 95 จนหน้าเว็บโหลดเสร็จ
 (function () { var p = 0, el = document.getElementById('splash'), w = el.querySelectorAll('rect'), t = setInterval(function () {
