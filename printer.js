@@ -5,9 +5,10 @@
  */
 window.RcPrinter = (function () {
   var KEY = 'arapart_printer2';
-  var BLE_SERVICES = [0x18f0, 0xff00, 0xffe0, 0xfee7, 0xff80,
+  var BLE_SERVICES = [0xae30, 0xaf30, 0x18f0, 0xff00, 0xffe0, 0xfee7, 0xff80,
     'e7810a71-73ae-499d-8c15-faa9aef0c3f2', '49535343-fe7d-4ae5-8fa9-9fafd205e455'];
   var DEF_NAME = 'PHMK58X-5B13';
+  var V5X_NAME = 'MXW-W5';   // [v1.145.0] โปรโตคอล V5X (ไม่ใช่ ESC/POS)
   var port = null, bleDev = null, usbDev = null, picking = null;
 
   function has(m) { return m === 'serial' ? !!navigator.serial : m === 'ble' ? !!navigator.bluetooth : m === 'usb' && !!navigator.usb; }
@@ -111,10 +112,10 @@ window.RcPrinter = (function () {
     if (picking) return picking;
     var name = prefs().name.trim();
     var ask = function () {
-      return navigator.bluetooth.requestDevice(name ? { filters: [{ name: name }], optionalServices: BLE_SERVICES } : { acceptAllDevices: true, optionalServices: BLE_SERVICES });
+      return navigator.bluetooth.requestDevice(name ? { filters: [name, DEF_NAME, V5X_NAME].filter(function (n, i, a) { return a.indexOf(n) === i; }).map(function (n) { return { name: n }; }), optionalServices: BLE_SERVICES } : { acceptAllDevices: true, optionalServices: BLE_SERVICES });
     };
     var p = name && navigator.bluetooth.getDevices ? navigator.bluetooth.getDevices().then(function (a) { return a.filter(function (d) { return d.name === name; })[0] || ask(); }) : ask();
-    picking = p.then(function (d) { picking = null; bleDev = d; tell(); return d; }, function (e) { picking = null; throw e; });
+    picking = p.then(function (d) { picking = null; bleDev = d; var q = prefs(); if (name && d.name && d.name !== q.name) { q.name = d.name; save(q); } tell(); return d; }, function (e) { picking = null; throw e; });
     return picking;
   }
   function limit(p, ms) {
@@ -122,6 +123,53 @@ window.RcPrinter = (function () {
       var t = setTimeout(function () { rej(new Error('ต่อเครื่องพิมพ์ไม่ได้ — ตรวจว่าเปิดเครื่องอยู่และอยู่ใกล้')); }, ms);
       p.then(function (v) { clearTimeout(t); res(v); }, function (e) { clearTimeout(t); rej(e); });
     });
+  }
+  // ---------- [v1.145.0] เครื่องพิมพ์ V5X (MXW-W5): คำสั่งที่ ae01 · ตอบกลับที่ ae02 · ภาพที่ ae03 ----------
+  function v5xRows(cv) {      // 48 ไบต์ต่อแถว บิตต่ำ = จุดซ้าย · ต่อท้ายแถวว่าง 80 แถวให้พ้นคมฉีก · อย่างน้อย 90 แถว
+    var w = cv.width, h = cv.height, n = Math.max(90, h + 80), rows = new Uint8Array(48 * n);
+    var px = cv.getContext('2d').getImageData(0, 0, w, h).data;
+    for (var y = 0; y < h; y++) for (var x = 0; x < w && x < 384; x++) {
+      var i = (y * w + x) * 4;
+      if (px[i] * 0.3 + px[i + 1] * 0.59 + px[i + 2] * 0.11 < 160) rows[y * 48 + (x >> 3)] |= 1 << (x & 7);
+    }
+    return rows;
+  }
+  function v5x(ctl, note, data) {
+    var waiting = {};
+    function crc8(a) { return a.reduce(function (c, b) { c ^= b; for (var i = 0; i < 8; i++) c = c & 128 ? ((c << 1) ^ 7) & 255 : (c << 1) & 255; return c; }, 0); }
+    function cmd(id, p) { return ctl.writeValueWithoutResponse(new Uint8Array([0x22, 0x21, id, 0, p.length, 0].concat(p, crc8(p), 0xff))); }
+    function reply(id, ms) {
+      return new Promise(function (res) {
+        var t = setTimeout(function () { res(null); }, ms);
+        waiting[id] = function (b) { clearTimeout(t); res(b); };
+      });
+    }
+    function ask(id, p) { var r = reply(id, 4000); return cmd(id, p).then(function () { return r; }); }
+    function send(rows, j) {
+      var n = rows.length / 48, y = 0, done;
+      function next() {
+        step(j, y, n);
+        if (y >= n) return Promise.resolve();
+        var part = rows.slice(y * 48, ++y * 48);
+        return data.writeValueWithoutResponse(part).then(function () { return wait(15); }).then(next);
+      }
+      return ask(0xa1, [0]).then(function (r) {
+        if (!r) throw new Error('เครื่องพิมพ์ไม่ตอบ — ปิดแล้วเปิดเครื่องพิมพ์ใหม่');
+        if (r[12]) throw new Error('เครื่องพิมพ์แจ้งข้อผิดพลาด ' + r[13] + ' — ตรวจกระดาษและฝาเครื่อง');
+        return cmd(0xa2, [0x5d]);
+      }).then(function () { return wait(50); })
+        .then(function () { return ask(0xa9, [n & 255, n >> 8, 0x30, 0]); })
+        .then(function (r) { if (!r || r[6] !== 0) throw new Error('เครื่องพิมพ์ไม่รับงานพิมพ์'); return next(); })
+        .then(function () { done = reply(0xaa, 15000 + n * 20); return cmd(0xad, [0]); })
+        .then(function () { return done; })
+        .then(function (r) { if (!r) throw new Error('ไม่ได้รับสัญญาณพิมพ์เสร็จ — ตรวจใบที่ออกมา'); bleDev.gatt.disconnect(); });
+    }
+    send.encode = v5xRows; send.width = 384;
+    note.addEventListener('characteristicvaluechanged', function (e) {
+      var v = e.target.value, b = new Uint8Array(v.buffer, v.byteOffset, v.byteLength);
+      if (b[0] === 0x22 && b[1] === 0x21 && waiting[b[2]]) waiting[b[2]](b);
+    });
+    return note.startNotifications().then(function () { return send; });
   }
   function ble() {
     return pickBle()
@@ -132,6 +180,8 @@ window.RcPrinter = (function () {
       .then(function (list) { return Promise.all(list.map(function (s) { return s.getCharacteristics(); })); })
       .then(function (groups) {
         var all = [].concat.apply([], groups);
+        var by = function (x) { return all.filter(function (c) { return String(c.uuid).indexOf('0000' + x + '-') === 0; })[0]; };
+        if (by('ae01') && by('ae02') && by('ae03')) return v5x(by('ae01'), by('ae02'), by('ae03'));
         var ch = all.filter(function (c) { return c.properties.write; })[0] ||
                  all.filter(function (c) { return c.properties.writeWithoutResponse; })[0];
         if (!ch) throw new Error('เครื่องนี้ไม่รับข้อมูลทาง BLE — เปลี่ยนเป็น "บลูทูธ (จับคู่แล้ว)"');
@@ -233,8 +283,8 @@ window.RcPrinter = (function () {
     ov = overlay(j); j.tick = ov.tick; j.note = ov.note;
     function fin() { busy = false; ov.close(); }
     var work = (p.mode === 'serial' ? serial() : p.mode === 'ble' ? ble() : usb())
-      .then(function (s) { if (j.stop) { j.abort(); throw cancelled(); } send = s; ov.note('กำลังเตรียมข้อมูล…'); return source === 'text' ? textPage(p.width) : source ? fromBlob(source, p.width, p.shift) : testPage(p.width); })
-      .then(function (cv) { if (j.stop) throw cancelled(); var bytes = toBytes(cv); j.tick(0); return send(bytes, j); });
+      .then(function (s) { if (j.stop) { j.abort(); throw cancelled(); } send = s; ov.note('กำลังเตรียมข้อมูล…'); if (send.width) p.width = send.width; return source === 'text' ? textPage(p.width) : source ? fromBlob(source, p.width, p.shift) : testPage(p.width); })
+      .then(function (cv) { if (j.stop) throw cancelled(); var bytes = (send.encode || toBytes)(cv); j.tick(0); return send(bytes, j); });
     work.catch(noop);                 // กดหยุดแล้ว งานเดิมที่ล้มทีหลังไม่ต้องรายงานซ้ำ
     return Promise.race([work, stopped])
       .then(function () { fin(); }, function (e) { fin(); port = usbDev = null; throw e; });
