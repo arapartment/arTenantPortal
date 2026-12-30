@@ -269,7 +269,7 @@ window.RcPrinter = (function () {
       var low = n === 2, box = el.firstChild;   // [v1.68.0] ขั้นที่ 2 กรอบสแกนของ Chrome กินครึ่งบน → ลงไปอยู่ล่างจอ
       el.style.alignItems = low ? 'flex-end' : 'center'; el.style.padding = low ? '0' : '16px';
       box.style.maxWidth = low ? 'none' : '420px'; box.style.borderRadius = low ? '20px 20px 0 0' : '20px';
-      q('.s').textContent = 'ขั้นที่ ' + n + ' จาก 3'; q('.h').textContent = h; q('.d').textContent = d; q('.d').innerHTML = q('.d').innerHTML.replace('⏻', '<svg viewBox="0 0 24 24" width="1.3em" height="1.3em" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" role="img" aria-label="เปิด/ปิด" style="vertical-align:-.3em"><path d="M12 3v9M6.6 6.8a8 8 0 1 0 10.8 0"/></svg>');   /* [v1.71.0] ฟอนต์มือถือบางรุ่นไม่มีสัญลักษณ์ปุ่มเปิด จึงวาดเอง */ q('.go').hidden = !btn; q('.go').textContent = btn || ''; if (btn) q('.go').insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px;margin-right:6px"><path d="M5 12l5 5 9-10"/></svg>'); }
+      q('.s').textContent = 'ขั้นที่ ' + n + ' จาก 3'; q('.h').textContent = h; q('.d').textContent = d; q('.d').style.cssText = 'font-size:19px;line-height:2'; q('.d').innerHTML = q('.d').innerHTML.replace('\n', '<br>').replace('บลูทูธมือถือ', '<span style="white-space:nowrap"><svg viewBox="0 0 24 24" width="1.3em" height="1.3em" fill="none" stroke="#2F3E8F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.3em;margin-right:2px"><path d="M7 7l10 10-5 5V2l5 5L7 17"/></svg>บลูทูธมือถือ</span>').replace('⏻', '<svg viewBox="0 0 24 24" width="1.3em" height="1.3em" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" role="img" aria-label="เปิด/ปิด" style="vertical-align:-.3em"><path d="M12 3v9M6.6 6.8a8 8 0 1 0 10.8 0"/></svg>');   /* [v1.71.0] ฟอนต์มือถือบางรุ่นไม่มีสัญลักษณ์ปุ่มเปิด จึงวาดเอง */ q('.go').hidden = !btn; q('.go').textContent = btn || ''; if (btn) q('.go').insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px;margin-right:6px"><path d="M5 12l5 5 9-10"/></svg>'); }
     function close() { el.remove(); wz = null; ui(false); }
     function connect() {
       step(2, 'แตะชื่อ ' + name, 'ในกรอบด้านบน แล้วกดปุ่ม "จับคู่"', '');
@@ -287,7 +287,7 @@ window.RcPrinter = (function () {
     q('.x').onclick = function () { var b = wz && wz.blob; skipped = true; close(); if (b) dialog(b); };
     wz = { el: el, blob: blob || null };
     document.body.appendChild(el); ui(true);
-    if (picked) connect(); else step(1, 'เปิดเครื่องพิมพ์', 'กดปุ่มเปิด ⏻ ที่เครื่องพิมพ์ และเปิดบลูทูธมือถือ', 'เปิดแล้ว แตะตรงนี้');
+    if (picked) connect(); else step(1, 'เปิดเครื่องพิมพ์', 'กดปุ่มเปิด ⏻ ที่เครื่องพิมพ์\nและเปิดบลูทูธมือถือ', 'เปิดแล้ว แตะตรงนี้');
   }
   function check() {                       // เข้าหน้าผู้ดูแล: ยังไม่ได้ต่อ → ขึ้นขั้นตอนให้เอง
     if (state() !== 'off') { tell(); return; }
