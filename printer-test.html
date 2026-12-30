@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ทดสอบเครื่องพิมพ์ MXW-W5</title>
+<style>body{font-family:sans-serif;margin:0 auto;max-width:480px;padding:16px;color-scheme:light dark}
+button{width:100%;min-height:56px;margin:6px 0;font-size:1.125rem;border-radius:14px}
+#st{font-size:1.25rem;font-weight:700}pre{white-space:pre-wrap;word-break:break-all;font-size:.75rem;border:1px solid #888;padding:8px;border-radius:8px}</style></head>
+<body>
+<h2>ทดสอบเครื่องพิมพ์ MXW-W5</h2>
+<p id="st">ยังไม่เชื่อมต่อ</p>
+<button id="con">1. เชื่อมต่อเครื่องพิมพ์</button>
+<button id="prn" disabled>2. พิมพ์ภาพทดสอบ</button>
+<button id="cpy">คัดลอกผลทดสอบ</button>
+<pre id="log"></pre>
+<script>
+(function () {
+  var $ = function (i) { return document.getElementById(i); };
+  var U = function (x) { return '0000' + x + '-0000-1000-8000-00805f9b34fb'; };
+  var dev, ctl, data, waiting = {};
+  function log(m) { $('log').textContent += m + '\n'; }
+  function st(m) { $('st').textContent = m; log(m); }
+  function hex(a) { return Array.from(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join(' '); }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function crc8(a) { return a.reduce(function (c, b) { c ^= b; for (var i = 0; i < 8; i++) c = c & 128 ? ((c << 1) ^ 7) & 255 : (c << 1) & 255; return c; }, 0); }
+  function send(cmd, p) {
+    var f = new Uint8Array([0x22, 0x21, cmd, 0, p.length & 255, p.length >> 8].concat(p, crc8(p), 0xFF));
+    log('> ' + hex(f));
+    return ctl.writeValueWithoutResponse(f);
+  }
+  function reply(cmd, ms) {      // รอคำตอบของคำสั่ง · หมดเวลา = null
+    return new Promise(function (res) {
+      var t = setTimeout(function () { delete waiting[cmd]; res(null); }, ms);
+      waiting[cmd] = function (b) { clearTimeout(t); delete waiting[cmd]; res(b); };
+    });
+  }
+  function ask(cmd, p, ms) { var r = reply(cmd, ms); return send(cmd, p).then(function () { return r; }); }
+  function onNotify(e) {
+    var v = e.target.value, b = new Uint8Array(v.buffer, v.byteOffset, v.byteLength);
+    log('< ' + hex(b));
+    if (b[0] === 0x22 && b[1] === 0x21 && waiting[b[2]]) waiting[b[2]](b);
+  }
+  async function connect() {
+    if (!navigator.bluetooth) throw new Error('เบราว์เซอร์นี้ไม่รองรับ Web Bluetooth');
+    dev = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: [U('ae30'), U('af30')] });
+    st('กำลังเชื่อมต่อ ' + (dev.name || '(ไม่มีชื่อ)') + '…');
+    dev.ongattserverdisconnected = function () { $('prn').disabled = true; st('การเชื่อมต่อหลุด'); };
+    var g = await dev.gatt.connect(), s = await g.getPrimaryService(U('ae30'));
+    (await s.getCharacteristics()).forEach(function (c) {
+      log(c.uuid.slice(4, 8) + ': ' + ['write', 'writeWithoutResponse', 'notify'].filter(function (k) { return c.properties[k]; }).join(', '));
+    });
+    ctl = await s.getCharacteristic(U('ae01'));
+    data = await s.getCharacteristic(U('ae03'));
+    var n = await s.getCharacteristic(U('ae02'));
+    n.addEventListener('characteristicvaluechanged', onNotify);
+    await n.startNotifications();
+    var r = await ask(0xA1, [0], 4000);
+    if (!r) { st('ต่อได้ แต่เครื่องไม่ตอบคำสั่งสถานะ'); return; }
+    st('เชื่อมต่อสำเร็จ · แบตเตอรี่ ' + r[9] + ' · อุณหภูมิ ' + r[10] + (r[12] ? ' · รหัสผิดพลาด ' + r[13] : ''));
+    $('prn').disabled = false;
+  }
+  async function print() {
+    var W = 384, H = 120, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, W, H);
+    c.fillStyle = '#000'; c.textAlign = 'center'; c.font = '700 32px sans-serif';
+    c.fillText('ARapart ทดสอบพิมพ์', W / 2, 50); c.fillText('MXW-W5', W / 2, 95);
+    c.fillRect(0, 0, W, 4); c.fillRect(0, H - 4, W, 4); c.fillRect(0, 0, 24, 24);   // สี่เหลี่ยมมุมซ้ายบน = เช็กภาพกลับด้าน
+    var px = c.getImageData(0, 0, W, H).data, rows = new Uint8Array(48 * H);
+    for (var i = 0; i < W * H; i++) if (px[i * 4] < 128) rows[i >> 3] |= 1 << (i % 8);
+    await send(0xA2, [0x5D]); await sleep(50);
+    var ok = await ask(0xA9, [H & 255, H >> 8, 0x30, 0], 4000);
+    if (!ok || ok[6] !== 0) throw new Error('เครื่องไม่รับงานพิมพ์ — คัดลอกผลทดสอบส่งให้ผู้พัฒนา');
+    st('กำลังส่งภาพ…');
+    for (var y = 0; y < H; y++) { await data.writeValueWithoutResponse(rows.slice(y * 48, y * 48 + 48)); await sleep(15); }
+    var done = reply(0xAA, 15000);
+    await send(0xAD, [0]);
+    st((await done) ? 'เครื่องแจ้งว่าพิมพ์เสร็จ' : 'ส่งครบแล้ว แต่ไม่ได้รับสัญญาณพิมพ์เสร็จ');
+  }
+  function run(btn, fn) {
+    $(btn).onclick = function () {
+      var b = this; b.disabled = true;
+      fn().then(function () { if (btn === 'prn') b.disabled = false; }, function (e) { st(e.message); if (btn === 'prn') b.disabled = false; })
+        .then(function () { if (btn === 'con') b.disabled = false; });
+    };
+  }
+  run('con', connect); run('prn', print);
+  $('cpy').onclick = function () { navigator.clipboard.writeText($('log').textContent).then(function () { $('cpy').textContent = 'คัดลอกแล้ว'; }); };
+})();
+</script>
+</body></html>
